@@ -1,0 +1,78 @@
+---
+import Button from './Button.astro';
+
+const slides = [
+    'A junior AI investigator that does the reading first',
+    'Each case gets one model call, and code checks the answer before it is saved',
+    'Levels stay provisional until an investigator records a review',
+];
+---
+
+<section id="slides">
+    <div class="head">
+        <h2>Slides</h2>
+        <Button href="media/AI_Claims_Investigator.pdf">Download as PDF</Button>
+    </div>
+    <ol>
+        {
+            slides.map((title, i) => (
+                <li>
+                    <a href={`/media/ai-slide-${i + 1}.webp`} aria-label={`Open slide ${i + 1} full size: ${title}`}>
+                        <img src={`/media/ai-slide-${i + 1}.webp`} width="2880" height="1620" loading="lazy" alt={title} />
+                    </a>
+                </li>
+            ))
+        }
+    </ol>
+</section>
+
+<style>
+    section {
+        margin-top: var(--s8);
+        scroll-margin-top: calc(var(--nav-h) + var(--s4));
+    }
+
+    .head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--s4);
+        margin-bottom: var(--s5);
+    }
+
+    h2 {
+        font-size: 1.8rem;
+        letter-spacing: -0.02em;
+    }
+
+    ol {
+        display: grid;
+        gap: var(--s5);
+        list-style: none;
+    }
+
+    a {
+        display: block;
+        overflow: hidden;
+        border: 1px solid var(--rule);
+        border-radius: var(--r-media);
+    }
+
+    img {
+        width: 100%;
+        height: auto;
+    }
+
+    /* Slide text is too small to read at phone width, so the slides pan sideways. */
+    @media (max-width: 720px) {
+        ol {
+            grid-auto-flow: column;
+            grid-auto-columns: 46rem;
+            gap: var(--s3);
+            margin-inline: calc(-1 * var(--gutter));
+            padding-inline: var(--gutter);
+            overflow-x: auto;
+        }
+    }
+</style>

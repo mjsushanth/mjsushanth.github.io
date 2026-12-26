@@ -1,0 +1,133 @@
+---
+import { github } from '../data/projects';
+import { href } from '../lib/url';
+import Out from './Out.astro';
+
+interface Props {
+    home?: boolean;
+}
+
+const { home = false } = Astro.props;
+const links = [
+    ['Projects', 'projects'],
+    ['Experience', 'experience'],
+    ['More work', 'more'],
+    ['Contact', 'contact'],
+].map(([label, id]) => ({ label, to: home ? `#${id}` : href(`index.html#${id}`) }));
+---
+
+<header class="nav">
+    <div class="wrap bar">
+        <a class="name" href={href('index.html')}>Joel Markapudi</a>
+        <nav class="wide" aria-label="Main">
+            {links.map((link) => <a href={link.to}>{link.label}</a>)}
+            <a href={github} target="_blank" rel="noopener">GitHub<Out /></a>
+        </nav>
+        <details class="narrow">
+            <summary>Menu</summary>
+            <nav aria-label="Main menu">
+                {links.map((link) => <a href={link.to}>{link.label}</a>)}
+                <a href={github} target="_blank" rel="noopener">GitHub<Out /></a>
+            </nav>
+        </details>
+    </div>
+</header>
+
+<script>
+    const nav = document.querySelector<HTMLElement>('.nav');
+    const menu = nav?.querySelector('details');
+    menu?.addEventListener('click', (event) => {
+        if ((event.target as HTMLElement).closest('a')) menu.open = false;
+    });
+</script>
+
+<style>
+    .nav {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        height: var(--nav-h);
+        border-bottom: 1px solid var(--rule);
+        background: var(--nav-ground);
+        color: var(--ink);
+        view-transition-name: site-nav;
+    }
+
+    .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 100%;
+    }
+
+    .name {
+        font-size: 18px;
+        font-weight: 620;
+        letter-spacing: -0.02em;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    nav a {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--s1);
+        min-height: 44px;
+        font-size: 16px;
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+    nav a:hover {
+        text-decoration: underline;
+    }
+
+    .wide {
+        display: flex;
+        gap: 28px;
+    }
+
+    .narrow {
+        display: none;
+    }
+
+    summary {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding-inline: var(--s4);
+        border: 1px solid var(--rule);
+        border-radius: var(--r-control);
+        font-weight: 600;
+        list-style: none;
+        cursor: pointer;
+    }
+
+    summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .narrow:not([open]) nav {
+        display: none;
+    }
+
+    .narrow[open] nav {
+        position: absolute;
+        top: var(--nav-h);
+        inset-inline: 0;
+        display: grid;
+        padding: var(--s2) var(--gutter) var(--s4);
+        background: var(--mist);
+        border-bottom: 1px solid var(--rule);
+    }
+
+    @media (max-width: 720px) {
+        .wide {
+            display: none;
+        }
+
+        .narrow {
+            display: block;
+        }
+    }
+</style>

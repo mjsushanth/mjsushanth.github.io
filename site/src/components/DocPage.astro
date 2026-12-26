@@ -1,0 +1,363 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { prepare } from '../lib/doc';
+import { href } from '../lib/url';
+import Button from './Button.astro';
+
+interface Props {
+    id: 'architecture' | 'low-level-design';
+}
+
+const { id } = Astro.props;
+const entry = await getEntry('claims', id);
+if (!entry?.rendered) throw new Error(`Missing document ${id}`);
+
+const headings = (entry.rendered.metadata?.headings ?? []) as { depth: number; slug: string; text: string }[];
+const [title, subtitle] = headings[0].text.split(/: (.*)/);
+const contents = headings.filter((heading) => heading.depth === 2);
+const html = prepare(id, entry.rendered.html, href);
+const docs = [
+    { label: 'Architecture', href: 'ai-claims-architecture.html', id: 'architecture' },
+    { label: 'Low-level design', href: 'ai-claims-low-level-design.html', id: 'low-level-design' },
+    { label: 'Slides', href: 'ai-claims-investigator.html#slides', id: 'slides' },
+];
+---
+
+<Base title={`${title}: AI Claims Investigator - Joel Markapudi`} description={`${title} of AI Claims Investigator, an LLM triage and review product for insurance fraud investigators.`} path={`/ai-claims-${id}.html`}>
+    <div class="theme-claims top">
+        <div class="wrap">
+            <p><a href={href('ai-claims-investigator.html')}>AI Claims Investigator</a></p>
+            <h1 class="display">{title}</h1>
+            {subtitle && <p class="lead">{subtitle.charAt(0).toUpperCase() + subtitle.slice(1)}</p>}
+            <nav class="docs" aria-label="Project documents">
+                {docs.map((doc) => (
+                    <a href={href(doc.href)} aria-current={doc.id === id ? 'page' : undefined}>{doc.label}</a>
+                ))}
+            </nav>
+        </div>
+    </div>
+    <div class="wrap body">
+        <details class="contents" open>
+            <summary>On this page</summary>
+            <ul>
+                {contents.map((heading) => (
+                    <li><a href={`#${heading.slug}`}>{heading.text}</a></li>
+                ))}
+            </ul>
+        </details>
+        <div class="doc">
+            <Fragment set:html={html} />
+            <p class="end">
+                <Button href="ai-claims-investigator.html">Back to the project</Button>
+            </p>
+        </div>
+    </div>
+</Base>
+
+<script>
+    const contents = document.querySelector<HTMLDetailsElement>('.contents')!;
+    if (window.matchMedia('(max-width: 980px)').matches) contents.open = false;
+
+    const links = new Map([...contents.querySelectorAll('a')].map((link) => [link.hash.slice(1), link]));
+    const heads = [...document.querySelectorAll<HTMLElement>('.doc h2')];
+    const mark = () => {
+        const current = heads.filter((head) => head.getBoundingClientRect().top < 160).at(-1) ?? heads[0];
+        links.forEach((link, id) => link.toggleAttribute('data-current', id === current.id));
+    };
+    window.addEventListener('scroll', mark, { passive: true });
+    mark();
+</script>
+
+<style is:global>
+    .top {
+        padding-block: var(--s6);
+    }
+
+    .top h1 {
+        margin-top: var(--s2);
+        font-size: var(--h1);
+    }
+
+    .top .lead {
+        margin-top: var(--s2);
+    }
+
+    .docs {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: var(--s1);
+        margin-top: var(--s5);
+        padding: var(--s1);
+        border-radius: 24px;
+        background: var(--paper);
+    }
+
+    .docs a {
+        display: flex;
+        align-items: center;
+        min-height: 40px;
+        padding-inline: 18px;
+        border-radius: 20px;
+        font-size: 15px;
+        font-weight: 560;
+        text-decoration: none;
+    }
+
+    .docs a:hover {
+        background: var(--mist-2);
+    }
+
+    .docs a[aria-current] {
+        background: var(--signal);
+        color: var(--paper);
+    }
+
+    .body {
+        display: grid;
+        grid-template-columns: 13rem minmax(0, 54rem);
+        gap: var(--s7);
+        justify-content: space-between;
+        padding-block: var(--s6) var(--s8);
+    }
+
+    .contents {
+        position: sticky;
+        top: calc(var(--nav-h) + var(--s5));
+        align-self: start;
+        font-size: 15px;
+    }
+
+    .contents summary {
+        padding-block: var(--s2);
+        font-weight: 640;
+        cursor: pointer;
+    }
+
+    .contents a {
+        display: block;
+        padding-block: 6px;
+        color: var(--ink-2);
+        line-height: 1.35;
+        text-decoration: none;
+    }
+
+    .contents a:hover {
+        text-decoration: underline;
+    }
+
+    .contents a[data-current] {
+        color: var(--blue);
+        font-weight: 600;
+    }
+
+    .doc > * + * {
+        margin-top: 1.05em;
+    }
+
+    .doc > p,
+    .doc > ul,
+    .doc > ol {
+        max-width: 46rem;
+    }
+
+    .doc h2,
+    .doc h3 {
+        scroll-margin-top: calc(var(--nav-h) + var(--s4));
+    }
+
+    .doc h2 {
+        margin-top: var(--s7);
+        font-size: 1.75rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+    }
+
+    .doc > h2:first-child {
+        margin-top: 0;
+    }
+
+    .doc h3 {
+        margin-top: var(--s6);
+        font-size: 1.22rem;
+    }
+
+    .doc ul,
+    .doc ol {
+        padding-left: 1.3em;
+    }
+
+    .doc ul {
+        list-style: disc;
+    }
+
+    .doc li + li {
+        margin-top: 0.5em;
+    }
+
+    .doc li > ul {
+        margin-top: 0.5em;
+    }
+
+    .doc li::marker {
+        color: var(--blue);
+    }
+
+    .doc code {
+        padding: 0.1em 0.35em;
+        border-radius: 5px;
+        background: var(--claims-b);
+        font: 0.875em/1.4 var(--code);
+        overflow-wrap: anywhere;
+    }
+
+    .doc blockquote {
+        padding: var(--s5) 28px;
+        border-radius: var(--r-card);
+        background: var(--claims-b);
+    }
+
+    .doc blockquote > * + * {
+        margin-top: 0.8em;
+    }
+
+    .doc blockquote code {
+        background: var(--paper);
+    }
+
+    .doc table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 15.5px;
+        line-height: 1.5;
+    }
+
+    .doc th {
+        padding: 0 18px 10px 0;
+        border-bottom: 1.5px solid var(--ink);
+        font-weight: 640;
+        text-align: left;
+    }
+
+    .doc td {
+        padding: 13px 18px 13px 0;
+        border-bottom: 1px solid var(--rule);
+        vertical-align: top;
+    }
+
+    .doc td:first-child {
+        width: 30%;
+        font-weight: 560;
+    }
+
+    .doc .columns-3 td:nth-child(2) {
+        width: 35%;
+    }
+
+    .diagram {
+        --mermaid-fontFamily: var(--font);
+        --mermaid-mainBkg: var(--paper);
+        --mermaid-nodeBorder: var(--blue);
+        --mermaid-nodeTextColor: var(--ink);
+        --mermaid-lineColor: var(--ink-2);
+        --mermaid-clusterBkg: var(--claims-b);
+        --mermaid-clusterBorder: var(--claims-b);
+        --mermaid-titleColor: var(--ink);
+        --mermaid-background: var(--paper);
+        --mermaid-edgeLabelBackground: var(--paper);
+        --mermaid-flowchartEdgeLabelColor: var(--ink-2);
+        --mermaid-actorBkg: var(--paper);
+        --mermaid-actorBorder: var(--blue);
+        --mermaid-actorTextColor: var(--ink);
+        --mermaid-actorLineColor: var(--claims-b);
+        --mermaid-sequenceNumberColor: var(--paper);
+        --mermaid-signalColor: var(--ink-2);
+        --mermaid-signalTextColor: var(--ink);
+        --mermaid-labelBoxBkgColor: var(--claims-b);
+        --mermaid-labelBoxBorderColor: var(--claims-b);
+        --mermaid-labelTextColor: var(--ink);
+        --mermaid-loopTextColor: var(--ink-2);
+        margin-block: var(--s5);
+        padding: var(--s5);
+        overflow-x: auto;
+        border: 1px solid var(--rule);
+        border-radius: var(--r-card);
+        background: var(--mist);
+    }
+
+    .diagram svg {
+        margin-inline: auto;
+    }
+
+    .doc .end {
+        margin-top: var(--s7);
+    }
+
+    @media (max-width: 980px) {
+        .body {
+            grid-template-columns: minmax(0, 1fr);
+            gap: var(--s5);
+        }
+
+        .contents {
+            position: static;
+            padding: var(--s2) var(--s4);
+            border-radius: var(--r-media);
+            background: var(--mist-2);
+        }
+    }
+
+    @media (max-width: 720px) {
+        .diagram {
+            margin-inline: calc(-1 * var(--gutter));
+            padding: var(--s4) var(--gutter);
+            border-inline: 0;
+            border-radius: 0;
+        }
+
+        .diagram svg {
+            width: max(100%, 44rem);
+            max-width: none !important;
+        }
+
+        .doc thead {
+            position: absolute;
+            clip-path: inset(50%);
+        }
+
+        .doc :is(table, tbody, tr, td) {
+            display: block;
+        }
+
+        .doc tr {
+            padding-block: var(--s4);
+            border-bottom: 1px solid var(--rule);
+        }
+
+        .doc td,
+        .doc td:first-child,
+        .doc .columns-3 td:nth-child(2) {
+            width: auto;
+            padding: 0;
+            border: 0;
+        }
+
+        .doc td:first-child {
+            margin-bottom: var(--s1);
+            font-weight: 640;
+        }
+
+        .doc .columns-3 td + td {
+            margin-top: var(--s2);
+        }
+
+        .doc .columns-3 td + td::before {
+            content: attr(data-label) ': ';
+            font-weight: 600;
+        }
+
+        .doc blockquote {
+            padding: 20px;
+        }
+    }
+</style>

@@ -1,0 +1,273 @@
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    overflow-x: clip;
+}
+
+html {
+    font-family: var(--font);
+    font-synthesis: none;
+    color: var(--ink);
+    background: var(--mist);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: var(--nav-h);
+}
+
+body {
+    font-size: var(--body);
+    font-weight: 440;
+    line-height: 1.6;
+    font-variant-numeric: tabular-nums;
+}
+
+img,
+svg,
+canvas,
+iframe {
+    display: block;
+    max-width: 100%;
+}
+
+ul {
+    list-style: none;
+}
+
+a {
+    color: inherit;
+    text-underline-offset: 0.18em;
+}
+
+strong {
+    font-weight: 600;
+}
+
+h1,
+h2,
+h3 {
+    font-weight: 640;
+    line-height: 1.1;
+    text-wrap: balance;
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+p,
+li,
+dd {
+    text-wrap: pretty;
+}
+
+.display {
+    font-stretch: 104%;
+    font-weight: 560;
+    letter-spacing: -0.032em;
+    line-height: 1.06;
+}
+
+h2.display {
+    font-size: var(--h2);
+}
+
+h3 {
+    font-size: 1.125rem;
+    line-height: 1.3;
+}
+
+.lead {
+    font-size: var(--lead);
+    line-height: 1.4;
+    letter-spacing: -0.012em;
+}
+
+.wrap {
+    width: 100%;
+    max-width: var(--width);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+}
+
+:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2);
+}
+
+.btn {
+    --btn-ground: var(--paper);
+    --btn-ink: currentColor;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s2);
+    min-height: 42px;
+    padding: var(--s1) 18px;
+    border: 1px solid var(--rule);
+    border-radius: var(--r-control);
+    background: var(--btn-ground);
+    color: var(--btn-ink);
+    font: 560 15px/1.2 var(--font);
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 120ms ease-out;
+}
+
+.btn:hover {
+    background-color: var(--mist-2);
+}
+
+.btn:active {
+    transform: translateY(1px);
+}
+
+.btn.primary {
+    border-color: var(--signal, var(--ink));
+    background: var(--signal, var(--ink));
+    color: var(--signal-ink, var(--paper));
+}
+
+.btn.primary:focus-visible {
+    outline-color: var(--signal, var(--ink));
+}
+
+iframe:focus,
+iframe:focus-visible {
+    outline: 3px solid var(--ink);
+}
+
+.btn.primary:hover {
+    background: color-mix(in oklab, var(--signal, var(--ink)) 86%, var(--signal-ink, var(--paper)));
+}
+
+.text-btn {
+    min-height: 44px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 600 15px/1.2 var(--font);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+}
+
+.out {
+    width: 0.75em;
+    height: 0.75em;
+    flex: none;
+}
+
+.facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s5) var(--s6);
+}
+
+.facts li {
+    flex: 1 1 9rem;
+    max-width: 15rem;
+}
+
+.facts b {
+    display: block;
+    font-size: clamp(2rem, 3.2vw, 2.75rem);
+    font-stretch: 104%;
+    font-weight: 560;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    white-space: nowrap;
+}
+
+.facts span {
+    display: block;
+    margin-top: var(--s2);
+    line-height: 1.4;
+}
+
+/* A theme sets one pale ground and one strong colour for buttons and data. */
+.theme-fundtrail {
+    --tint: var(--fundtrail-b);
+    --signal: var(--green);
+    background: linear-gradient(180deg, var(--fundtrail-b), var(--fundtrail-a));
+}
+
+.theme-claims {
+    --tint: var(--claims-b);
+    --signal: var(--blue);
+    background: linear-gradient(180deg, var(--claims-b), var(--claims-a));
+}
+
+.theme-finsights {
+    --tint: var(--finsights-b);
+    --signal: var(--orange);
+    background: linear-gradient(180deg, var(--finsights-b), var(--finsights-a));
+}
+
+.theme-pose {
+    --tint: var(--pose-b);
+    --signal: var(--teal);
+    background: linear-gradient(180deg, var(--pose-b), var(--pose-a));
+}
+
+.theme-debate {
+    --tint: var(--against-ground);
+    --signal: var(--rose);
+    background: linear-gradient(90deg, var(--for-ground) 50%, var(--against-ground) 50%);
+}
+
+.mist,
+.theme-plain {
+    --tint: var(--mist-2);
+    background: var(--mist-2);
+}
+
+@media (max-width: 720px) {
+    .theme-debate {
+        background: var(--for-ground);
+    }
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+    .btn {
+        padding-inline: 15px;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn {
+        transition: none;
+    }
+
+}

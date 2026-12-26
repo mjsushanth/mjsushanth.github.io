@@ -1,0 +1,60 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+
+interface Props {
+    title: string;
+    description: string;
+    path: string;
+    home?: boolean;
+}
+
+const { title, description, path, home = false } = Astro.props;
+const canonical = new URL(path, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{title}</title>
+        <meta name="description" content={description} />
+        <link rel="canonical" href={canonical} />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Joel Markapudi" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={canonical} />
+        <script is:inline>
+            document.documentElement.classList.add('js');
+        </script>
+    </head>
+    <body>
+        <a class="skip btn primary" href="#main">Skip to content</a>
+        <Nav home={home} />
+        <main id="main">
+            <slot />
+        </main>
+        <script>
+            import '../scripts/reveal';
+        </script>
+    </body>
+</html>
+
+<style>
+    .skip {
+        position: fixed;
+        top: var(--s2);
+        left: var(--s2);
+        z-index: 30;
+        transform: translateY(-200%);
+    }
+
+    .skip:focus {
+        transform: none;
+    }
+</style>

@@ -1,0 +1,100 @@
+---
+const question = 'What was Microsoft revenue in 2022?';
+const answer =
+    "Based on the provided SEC filing data, Microsoft's total revenue for fiscal year 2022 was USD 198.3 billion. This represented an 18% increase compared to fiscal year 2021, driven by growth across each of the company's three segments: Intelligent Cloud, Productivity and Business Processes, and More Personal Computing.";
+const sources = [
+    'Fiscal Year 2022 Total Revenue and Growth, KPI Snapshot.',
+    'Microsoft Cloud Revenue and Segment Performance, MSFT, FY 2022, Item 7: MD&A',
+];
+const words = answer.split(' ');
+---
+
+<figure class="cited" data-play>
+    <p class="question">{question}</p>
+    <div class="reply">
+        <p class="answer">
+            {words.map((word, i) => <Fragment><span style={`--i: ${i}`}>{word}</span>{' '}</Fragment>)}
+        </p>
+        <ol>
+            {sources.map((source, i) => <li><b>[{i + 1}]</b> {source}</li>)}
+        </ol>
+    </div>
+    <figcaption>From the production query log on 1 August 2026: Claude Haiku 4.5, 11,535 input tokens, 265 output tokens, 8.2 s, $0.0129.</figcaption>
+</figure>
+
+<style>
+    .question {
+        font-size: clamp(1.7rem, 3vw, 2.5rem);
+        font-weight: 640;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        text-wrap: balance;
+    }
+
+    .answer {
+        margin-top: var(--s5);
+        font-size: 1.25rem;
+        line-height: 1.6;
+    }
+
+    ol {
+        list-style: none;
+        margin-top: var(--s5);
+        margin-left: var(--s2);
+    }
+
+    li {
+        position: relative;
+        padding: var(--s3) 0 0 var(--s6);
+        font-size: 0.95rem;
+        line-height: 1.45;
+    }
+
+    li::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: calc(-1 * var(--s3));
+        width: var(--s5);
+        height: calc(var(--s3) * 2 + 0.7em);
+        border-left: 1.5px solid var(--orange);
+        border-bottom: 1.5px solid var(--orange);
+    }
+
+    li:first-child::before {
+        top: calc(-1 * var(--s4));
+        height: calc(var(--s3) + var(--s4) + 0.7em);
+    }
+
+    li + li::before {
+        top: calc(-1 * var(--s5));
+        height: calc(var(--s3) + var(--s5) + 0.7em);
+    }
+
+    li b {
+        color: var(--orange);
+    }
+
+    figcaption {
+        margin-top: var(--s5);
+        padding-top: var(--s4);
+        border-top: 1px solid currentColor;
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    .armed:not(.play) .answer span {
+        opacity: 0;
+    }
+
+    .play .answer span {
+        animation: word 0.2s ease-out both;
+        animation-delay: calc(var(--i) * 0.045s);
+    }
+
+    @keyframes word {
+        from {
+            opacity: 0;
+        }
+    }
+</style>

@@ -1,0 +1,230 @@
+---
+import motions from '../data/motions.json';
+import { chains, frameAt, framing, projector, type Motion } from '../lib/pose';
+
+interface Props {
+    slug: string;
+}
+
+const { slug } = Astro.props;
+
+const poses = (motions as Motion[]).map((clip) => {
+    const joints = frameAt(clip, clip.frames.length / clip.fps / 2);
+    const camera = projector(framing(clip), 1000, 1100, 0.55);
+    const at = (j: number) => camera.point(joints[j * 3], joints[j * 3 + 1], joints[j * 3 + 2]).map(Math.round);
+    const points = [...chains.flatMap((chain) => chain.joints), 15].map(at);
+    const [xs, ys] = [0, 1].map((axis) => points.map((point) => point[axis]));
+    const box = [Math.min(...xs) - 40, Math.min(...ys) - 40, Math.max(...xs) - Math.min(...xs) + 80, Math.max(...ys) - Math.min(...ys) + 80];
+    return {
+        box: box.join(' '),
+        lines: chains.map((chain) => ({ side: chain.side, points: chain.joints.map((j) => at(j).join(',')).join(' ') })),
+        head: at(15),
+    };
+});
+---
+
+<div class="thumb">
+    {
+        slug === 'fundtrail' && (
+            <div class="tour">
+                <video muted loop playsinline preload="none" poster="/media/fundtrail-tour.webp" width="1000" height="450" aria-label="Fundtrail following one real sum of bitcoin over four payments">
+                    <source src="/media/fundtrail-tour.mp4" type="video/mp4" />
+                </video>
+                <button type="button" class="play" hidden>Pause</button>
+            </div>
+        )
+    }
+    {slug === 'ai-claims-investigator' && <img src="/media/ai-case.webp" width="1920" height="1200" alt="One claim under review, with the AI's assessment beside the evidence" />}
+    {
+        slug === 'finsights' && (
+            <div class="cite">
+                <b>What was Microsoft revenue in 2022?</b>
+                <p>
+                    Microsoft's total revenue for fiscal year 2022 was USD 198.3 billion. <em>[1]</em>
+                </p>
+                <p class="source">
+                    <em>[1]</em> Fiscal Year 2022 Total Revenue and Growth, KPI Snapshot.
+                </p>
+            </div>
+        )
+    }
+    {
+        slug === 'text-to-pose' && (
+            <div class="poses" role="img" aria-label="Three generated poses: a ballerina, a baseball throw and a spinning kick">
+                {poses.map((pose) => (
+                    <svg viewBox={pose.box} aria-hidden="true">
+                        {pose.lines.map((line) => <polyline class={line.side} points={line.points} />)}
+                        <circle cx={pose.head[0]} cy={pose.head[1]} r="30" />
+                    </svg>
+                ))}
+            </div>
+        )
+    }
+    {
+        slug === 'socraitic' && (
+            <div class="versus">
+                <p>
+                    <b>8.38</b>gpt-oss-20b, for
+                </p>
+                <p>
+                    <b>7.56</b>gemma-4-e4b, against
+                </p>
+            </div>
+        )
+    }
+</div>
+
+<script>
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll<HTMLElement>('.tour').forEach((tour) => {
+        const video = tour.querySelector('video')!;
+        const button = tour.querySelector('button')!;
+        let wanted = !still;
+        button.hidden = false;
+        const label = () => (button.textContent = video.paused ? 'Play' : 'Pause');
+        video.addEventListener('play', label);
+        video.addEventListener('pause', label);
+        label();
+        button.addEventListener('click', () => {
+            wanted = video.paused;
+            if (wanted) void video.play();
+            else video.pause();
+        });
+        new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting && wanted) void video.play().catch(() => {});
+                else video.pause();
+            },
+            { threshold: 0.3 },
+        ).observe(tour);
+    });
+</script>
+
+<style>
+    .thumb {
+        position: relative;
+        height: 210px;
+        margin: var(--s2) var(--s2) 0;
+        overflow: hidden;
+        border-radius: calc(var(--r-card) - var(--s2));
+        background: var(--tint);
+    }
+
+    .tour,
+    .tour video {
+        width: 100%;
+        height: 100%;
+    }
+
+    .tour video {
+        display: block;
+        object-fit: cover;
+    }
+
+    .play {
+        position: absolute;
+        right: var(--s2);
+        bottom: var(--s2);
+        z-index: 2;
+        min-height: 32px;
+        padding-inline: var(--s3);
+        border: 1px solid var(--rule);
+        border-radius: var(--r-control);
+        background: var(--paper);
+        color: var(--ink);
+        font: 560 13px/1 var(--font);
+        cursor: pointer;
+    }
+
+    .thumb > img {
+        position: absolute;
+        top: 11%;
+        left: 6%;
+        width: 94%;
+        max-width: none;
+        height: auto;
+        border-radius: 10px 0 0;
+        box-shadow: 0 8px 30px var(--shadow);
+    }
+
+    .cite {
+        display: grid;
+        gap: var(--s2);
+        padding: var(--s5);
+        line-height: 1.4;
+    }
+
+    .cite b {
+        font-size: 17px;
+        font-weight: 600;
+    }
+
+    em {
+        color: var(--signal);
+        font-style: normal;
+        font-weight: 600;
+    }
+
+    .source {
+        padding-top: var(--s2);
+        border-top: 1px solid var(--rule);
+        font-size: 14px;
+    }
+
+    .poses {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        height: 100%;
+        gap: var(--s4);
+        padding: var(--s4) var(--s5);
+    }
+
+    .poses svg {
+        width: 100%;
+        height: 100%;
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 26;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .poses circle {
+        fill: var(--ink);
+        stroke: none;
+    }
+
+    .poses .left {
+        stroke: var(--limb-left);
+    }
+
+    .poses .right {
+        stroke: var(--limb-right);
+    }
+
+    .versus {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        height: 100%;
+        background: linear-gradient(90deg, var(--for-ground) 50%, var(--against-ground) 50%);
+    }
+
+    .versus p {
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        font-size: 14px;
+    }
+
+    .versus b {
+        color: var(--for-tint);
+        font-size: 3rem;
+        font-weight: 560;
+        letter-spacing: -0.04em;
+        line-height: 1.1;
+    }
+
+    .versus p + p b {
+        color: var(--against-tint);
+    }
+</style>

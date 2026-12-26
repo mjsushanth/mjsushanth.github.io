@@ -1,0 +1,18 @@
+---
+import type { Figure } from '../data/types';
+
+interface Props {
+    facts: Figure[];
+}
+---
+
+<ul class="facts">
+    {
+        Astro.props.facts.map((fact) => (
+            <li>
+                <b>{fact.value}</b>
+                <span>{fact.label}</span>
+            </li>
+        ))
+    }
+</ul>

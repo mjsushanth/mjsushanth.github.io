@@ -1,0 +1,39 @@
+---
+import { email } from '../data/projects';
+import type { Project } from '../data/types';
+import Button from './Button.astro';
+
+interface Props {
+    project: Project;
+    // The home card leaves out the case study link and the note.
+    brief?: boolean;
+}
+
+const { project, brief = false } = Astro.props;
+const actions = project.actions.filter((action) => !(brief && action.extra));
+---
+
+<div class="actions">
+    {brief && actions.length === 0 && <Button href={`${project.slug}.html`}>Case study</Button>}
+    {
+        actions.map((action) => (
+            <Button href={action.href} kind={action.kind}>
+                {action.label}
+            </Button>
+        ))
+    }
+    {
+        !brief && project.slug === 'ai-claims-investigator' && (
+            <p>
+                The demo has a password, so <a href={`mailto:${email}`}>email me</a> for access. It can take about 40 seconds to wake up.
+            </p>
+        )
+    }
+</div>
+
+<style>
+    p {
+        margin-left: var(--s2);
+        font-size: 0.95rem;
+    }
+</style>

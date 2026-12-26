@@ -1,0 +1,269 @@
+---
+import { rich, type HomeCard } from '../data/home';
+import { project } from '../data/projects';
+import { href } from '../lib/url';
+import Actions from './Actions.astro';
+import Facts from './Facts.astro';
+import Thumb from './Thumb.astro';
+
+interface Props {
+    card: HomeCard;
+    wide?: boolean;
+}
+
+const { card, wide = false } = Astro.props;
+const item = project(card.slug);
+const panel = `about-${card.slug}`;
+---
+
+<article class:list={['card', `theme-${item.theme}`, { wide }]} id={card.slug} data-card>
+    <Thumb slug={card.slug} />
+    <div class="text">
+        <h3><button type="button" aria-expanded="false" aria-controls={panel}>{item.name}</button></h3>
+        <p>{card.line}</p>
+        <p class="stack">{card.stack}</p>
+    </div>
+    <div class="foot">
+        <Actions project={item} brief />
+        <span class="more" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 4.2 6 8.2l4-4"></path></svg></span>
+    </div>
+</article>
+<div class:list={['panel', `theme-${item.theme}`]} id={panel} hidden>
+    <ul class="points">
+        {card.points.map((point) => <li set:html={rich(point)} />)}
+    </ul>
+    <aside>
+        <Facts facts={item.facts} />
+        <div>
+            <h4>Skills used</h4>
+            <ul class="skills">
+                {card.skills.map((skill) => <li>{skill}</li>)}
+            </ul>
+        </div>
+        <a class="full" href={href(`${card.slug}.html`)}>Read the full case study</a>
+    </aside>
+</div>
+
+<style>
+    .card {
+        position: relative;
+        grid-column: span 2;
+        display: flex;
+        flex-direction: column;
+        scroll-margin-top: calc(var(--nav-h) + var(--s4));
+        border: 1px solid var(--rule);
+        border-radius: var(--r-card);
+        background: var(--paper);
+        transition:
+            border-color 150ms ease-out,
+            box-shadow 150ms ease-out;
+    }
+
+    .wide {
+        grid-column: span 3;
+    }
+
+    .wide :global(.thumb) {
+        height: 250px;
+    }
+
+    .card:hover,
+    .card.open {
+        border-color: color-mix(in oklab, var(--signal) 45%, var(--paper));
+        box-shadow: 0 10px 30px var(--shadow);
+    }
+
+    .text {
+        display: grid;
+        gap: var(--s1);
+        padding: 18px 20px 0;
+    }
+
+    h3 {
+        font-size: 1.28rem;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+    }
+
+    h3 button {
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        letter-spacing: inherit;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    h3 button::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        border-radius: var(--r-card);
+    }
+
+    h3 button:focus-visible {
+        outline: 0;
+    }
+
+    h3 button:focus-visible::after {
+        outline: 3px solid var(--signal);
+        outline-offset: 3px;
+    }
+
+    .stack {
+        color: var(--ink-2);
+        font-size: 15px;
+    }
+
+    .foot {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: var(--s2);
+        margin-top: auto;
+        padding: var(--s4) 20px 20px;
+    }
+
+    .foot :global(.actions) {
+        position: relative;
+        z-index: 2;
+    }
+
+    .more {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: var(--tint);
+    }
+
+    .more svg {
+        width: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        transition: transform 200ms ease-out;
+    }
+
+    .open .more svg {
+        transform: rotate(180deg);
+    }
+
+    .panel {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+        gap: var(--s7);
+        padding: 32px;
+        border-radius: var(--r-card);
+        background: var(--tint);
+    }
+
+    .panel[hidden] {
+        display: none;
+    }
+
+    .points {
+        display: grid;
+        gap: 13px;
+        align-content: start;
+        padding-left: 1.15em;
+        list-style: disc;
+        line-height: 1.5;
+    }
+
+    .points li {
+        max-width: 68ch;
+        padding-left: var(--s1);
+    }
+
+    .points li::marker {
+        color: var(--signal);
+    }
+
+    .points :global(strong) {
+        font-weight: 640;
+    }
+
+    aside {
+        display: grid;
+        gap: var(--s5);
+        align-content: start;
+    }
+
+    aside :global(.facts) {
+        display: grid;
+        gap: var(--s3);
+    }
+
+    aside :global(.facts li) {
+        display: grid;
+        grid-template-columns: 7.6rem minmax(0, 1fr);
+        gap: var(--s3);
+        align-items: baseline;
+        max-width: none;
+        font-size: 15px;
+    }
+
+    aside :global(.facts b) {
+        font-size: 1.3rem;
+    }
+
+    aside :global(.facts span) {
+        margin-top: 0;
+        line-height: 1.35;
+    }
+
+    h4 {
+        margin-bottom: var(--s2);
+        font-size: 15px;
+        font-weight: 640;
+    }
+
+    .skills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .skills li {
+        padding: 3px 11px;
+        border-radius: var(--r-control);
+        background: var(--paper);
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .full {
+        justify-self: start;
+        font-weight: 600;
+    }
+
+    @media (max-width: 860px) {
+        .card,
+        .wide {
+            grid-column: 1 / -1;
+        }
+
+        .card :global(.thumb),
+        .wide :global(.thumb) {
+            height: 196px;
+        }
+
+        .panel {
+            grid-template-columns: minmax(0, 1fr);
+            gap: var(--s5);
+            padding: var(--s5) 20px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .more svg {
+            transition: none;
+        }
+    }
+</style>

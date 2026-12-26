@@ -1,0 +1,182 @@
+---
+import trace from '../data/trace.json';
+
+const [width, height] = trace.viewBox;
+const blocks = trace.blocks as [number, string, number, number, number, number][];
+const bands = trace.bands as [number, string, string][];
+const columnX = [...new Set(blocks.map((block) => block[2]))].sort((a, b) => a - b);
+const columnWidth = blocks[0][4];
+---
+
+<figure class="trace" data-play>
+    <div class="columns">
+        {
+            trace.columns.map(([label, value], i) => (
+                <p style={`left: ${(columnX[i] / width) * 100}%; width: ${(columnWidth / width) * 100}%`}>
+                    <span>{label}</span>
+                    <span>{value}</span>
+                </p>
+            ))
+        }
+    </div>
+    <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" role="img" aria-label="Money followed over four payments, one column per payment">
+        <defs>
+            <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <line x1="0" y1="0" x2="0" y2="6"></line>
+            </pattern>
+        </defs>
+        {bands.map(([column, state, d]) => <path class={`band ${state}`} style={`--c: ${column - 1}`} d={d} />)}
+        {
+            blocks.map(([column, state, x, y, w, h]) => (
+                <rect class={`block ${state}`} style={`--c: ${column}`} x={x} y={y} width={w} height={h} />
+            ))
+        }
+    </svg>
+    <figcaption>
+        <p>A real trace from the app: 0.5539 BTC from a sanctions-listed address, followed for four payments. Height is money.</p>
+        <button type="button" class="text-btn replay" hidden>Replay</button>
+    </figcaption>
+</figure>
+
+<script>
+    document.querySelectorAll<HTMLElement>('.trace').forEach((trace) => {
+        const button = trace.querySelector<HTMLButtonElement>('.replay')!;
+        button.hidden = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        button.addEventListener('click', () => {
+            trace.classList.remove('play');
+            void trace.offsetWidth;
+            trace.classList.add('play');
+        });
+    });
+</script>
+
+<style>
+    .columns {
+        position: relative;
+        height: 3.4rem;
+        margin-bottom: var(--s3);
+    }
+
+    .columns p {
+        position: absolute;
+        bottom: 0;
+        display: grid;
+        font-size: 15px;
+        line-height: 1.35;
+    }
+
+    .columns span:first-child {
+        font-weight: 640;
+    }
+
+    svg {
+        width: 100%;
+        aspect-ratio: 960 / 410.27;
+        overflow: visible;
+    }
+
+    pattern line {
+        stroke: var(--amber);
+        stroke-width: 2.5;
+    }
+
+    rect,
+    path {
+        vector-effect: non-scaling-stroke;
+    }
+
+    .block.active {
+        fill: var(--amber);
+    }
+
+    .band.active {
+        fill: var(--amber-soft);
+    }
+
+    .ended {
+        fill: none;
+        stroke: var(--amber-dim);
+        stroke-width: 1.5;
+    }
+
+    .cut,
+    .limit {
+        fill: url(#hatch);
+        stroke: var(--amber-dim);
+        stroke-width: 1;
+    }
+
+    figcaption {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--s5);
+        margin-top: var(--s4);
+    }
+
+    figcaption p {
+        max-width: 66ch;
+    }
+
+    .block {
+        transform-box: fill-box;
+        transform-origin: left;
+    }
+
+    .armed:not(.play) .block {
+        transform: scaleX(0);
+    }
+
+    .armed:not(.play) .band {
+        clip-path: inset(0 100% 0 0);
+    }
+
+    .play .block {
+        animation: grow 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+        animation-delay: calc(var(--c) * 0.48s);
+    }
+
+    .play .band {
+        animation: wipe 0.4s ease-in-out both;
+        animation-delay: calc(var(--c) * 0.48s + 0.25s);
+    }
+
+    @keyframes grow {
+        from {
+            transform: scaleX(0);
+        }
+    }
+
+    @keyframes wipe {
+        from {
+            clip-path: inset(0 100% 0 0);
+        }
+        to {
+            clip-path: inset(0 0 0 0);
+        }
+    }
+
+    @media (max-width: 720px) {
+        .columns {
+            height: 5.6rem;
+        }
+
+        .columns p {
+            top: 0;
+            bottom: auto;
+            font-size: 11.5px;
+            line-height: 1.25;
+        }
+
+        svg {
+            aspect-ratio: auto;
+            height: 300px;
+        }
+
+        figcaption {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: var(--s2);
+        }
+    }
+</style>

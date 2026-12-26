@@ -1,0 +1,19 @@
+---
+import { href as resolve } from '../lib/url';
+import Out from './Out.astro';
+
+interface Props {
+    href: string;
+    kind?: 'primary' | 'secondary';
+}
+
+const { href, kind = 'secondary' } = Astro.props;
+const external = href.startsWith('http');
+---
+
+<a
+    class:list={['btn', kind]}
+    href={resolve(href)}
+    target={external ? '_blank' : undefined}
+    rel={external ? 'noopener' : undefined}><slot />{external && <Out />}</a
+>

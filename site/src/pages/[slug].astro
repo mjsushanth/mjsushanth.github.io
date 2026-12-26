@@ -1,0 +1,328 @@
+---
+import Actions from '../components/Actions.astro';
+import Button from '../components/Button.astro';
+import CitedAnswer from '../components/CitedAnswer.astro';
+import DebateBoard from '../components/DebateBoard.astro';
+import Gallery from '../components/Gallery.astro';
+import Out from '../components/Out.astro';
+import PoseStage from '../components/PoseStage.astro';
+import Slides from '../components/Slides.astro';
+import TraceFlow from '../components/TraceFlow.astro';
+import { projects } from '../data/projects';
+import type { Project } from '../data/types';
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/url';
+
+export function getStaticPaths() {
+    return projects.map((project, i) => ({
+        params: { slug: project.slug },
+        props: { project, next: projects[(i + 1) % projects.length] },
+    }));
+}
+
+interface Props {
+    project: Project;
+    next: Project;
+}
+
+const { project, next } = Astro.props;
+const [heading, subtitle] = project.title.split(/: (.*)/);
+const experience = Boolean(project.role);
+const flagship = project.theme !== 'plain';
+const theme = experience ? 'mist' : `theme-${project.theme}`;
+const technical = project.technical.map((item) => {
+    const [term, rest] = item.split(/: (.*)/);
+    return rest ? { term, rest } : { term: '', rest: term };
+});
+---
+
+<Base title={`${project.title} - Joel Markapudi`} description={project.meta} path={`/${project.slug}.html`}>
+    <div class:list={['top', theme]}>
+        <div class="wrap">
+            <header>
+                <h1 class="display" style={`view-transition-name: t-${project.slug}`}>{heading}</h1>
+                {subtitle && <p class="subtitle">{subtitle}</p>}
+                {experience && (
+                    <p class="role">
+                        <span>{project.role}, {project.company}</span>
+                        <span>{project.dates}</span>
+                    </p>
+                )}
+                <p class="summary lead">{project.summary}</p>
+                {project.actions.length > 0 && <Actions project={project} />}
+            </header>
+
+            {project.slug === 'fundtrail' && <TraceFlow />}
+            {project.slug === 'ai-claims-investigator' && (
+                <div class="screens">
+                    <img src="/media/ai-case.webp" width="1920" height="1200" alt="One claim under review: the prepared assessment, its indicators and the case assistant" />
+                    <img src="/media/ai-queue.webp" width="1920" height="1200" loading="lazy" alt="The review queue of claims" />
+                </div>
+            )}
+            {project.slug === 'finsights' && <div class="answer"><CitedAnswer /></div>}
+            {project.slug === 'text-to-pose' && <PoseStage />}
+            {project.slug === 'socraitic' && <DebateBoard />}
+            {!flagship && project.figure && (
+                <p class="figure">
+                    <b class="display">{project.figure.value}</b>
+                    <span class="lead">{project.figure.label}</span>
+                </p>
+            )}
+        </div>
+    </div>
+
+    <div class="wrap body">
+        <ul class="bullets">
+            {project.bullets.map((bullet) => (
+                <li>
+                    <h3>{bullet.lead}</h3>
+                    <p>{bullet.text}</p>
+                </li>
+            ))}
+        </ul>
+
+        {technical.length > 0 && (
+            <section>
+                <h2 class="part">Technical details</h2>
+                <dl>
+                    {technical.map((item) => (
+                        <div>
+                            {item.term && <dt>{item.term}</dt>}
+                            <dd class:list={{ full: !item.term }}>{item.rest}</dd>
+                        </div>
+                    ))}
+                </dl>
+            </section>
+        )}
+
+        {project.slug === 'fundtrail' && <Gallery />}
+        {project.slug === 'ai-claims-investigator' && <Slides />}
+
+        {project.deck && (
+            <section>
+                <div class="deck-head">
+                    <h2 class="part">Slide deck</h2>
+                    <a href={project.deck.url} target="_blank" rel="noopener">
+                        Open full screen
+                        <Out />
+                    </a>
+                </div>
+                <iframe src={project.deck.url} title={`${project.name} slide deck`} loading="lazy" allowfullscreen />
+            </section>
+        )}
+
+        {project.resources.length > 0 && (
+            <section>
+                <h2 class="part">Project resources</h2>
+                <div class="actions">
+                    {project.resources.map((link) => <Button href={link.href}>{link.label}</Button>)}
+                </div>
+            </section>
+        )}
+
+        <nav class="foot" aria-label="More pages">
+            <a class="next" href={href(`${next.slug}.html`)}>
+                <span>Next project</span>
+                <b class="display">{next.name}</b>
+            </a>
+            <Button href="index.html">Home</Button>
+        </nav>
+    </div>
+</Base>
+
+<style>
+    .top {
+        overflow: clip;
+        padding-block: var(--s6) var(--s7);
+    }
+
+    .mist {
+        border-bottom: 1px solid var(--rule);
+    }
+
+    header {
+        display: grid;
+        justify-items: start;
+        gap: var(--s4);
+        max-width: 56rem;
+    }
+
+    .theme-debate header {
+        max-width: none;
+        justify-items: center;
+        text-align: center;
+    }
+
+    header + :global(*) {
+        margin-top: var(--s6);
+    }
+
+    header + :global(.stage) {
+        margin-top: 0;
+    }
+
+    h1 {
+        font-size: var(--h1);
+    }
+
+    .subtitle {
+        max-width: 30em;
+        font-size: clamp(1.4rem, 2.4vw, 2rem);
+        font-weight: 640;
+        line-height: 1.2;
+        letter-spacing: -0.015em;
+        text-wrap: balance;
+    }
+
+    .role {
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: var(--s5);
+        font-weight: 600;
+    }
+
+    .summary {
+        max-width: 40em;
+        margin-bottom: var(--s3);
+    }
+
+    .screens {
+        display: grid;
+        gap: var(--s6);
+    }
+
+    .screens img {
+        width: 100%;
+        height: auto;
+        border-radius: var(--r-media);
+        box-shadow: 0 24px 60px var(--shadow);
+    }
+
+    .answer {
+        max-width: 48rem;
+    }
+
+    .figure {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: var(--s3) var(--s6);
+    }
+
+    .figure b {
+        font-size: clamp(3.4rem, 9vw, 6.5rem);
+        line-height: 0.9;
+    }
+
+    .body {
+        padding-block: var(--s8);
+    }
+
+    .body > section {
+        margin-top: var(--s8);
+    }
+
+    ul {
+        list-style: none;
+    }
+
+    .bullets li,
+    dl div {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        gap: var(--s2) var(--s7);
+        padding-block: var(--s5);
+        border-top: 1px solid var(--rule);
+    }
+
+    .bullets li:last-child,
+    dl div:last-child {
+        border-bottom: 1px solid var(--rule);
+    }
+
+    .bullets h3 {
+        font-size: 1.25rem;
+    }
+
+    .bullets p,
+    dd {
+        max-width: 66ch;
+    }
+
+    .part {
+        margin-bottom: var(--s5);
+        font-size: 1.8rem;
+        letter-spacing: -0.02em;
+    }
+
+    dt {
+        font-weight: 640;
+    }
+
+    dl div {
+        padding-block: var(--s4);
+    }
+
+    dd {
+        grid-column: 2;
+    }
+
+    .deck-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--s4);
+    }
+
+    .deck-head a {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--s2);
+        min-height: 44px;
+        font-weight: 600;
+    }
+
+    iframe {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        border: 1px solid var(--rule);
+        border-radius: var(--r-media);
+        background: var(--paper);
+    }
+
+    .foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: var(--s5);
+        margin-top: var(--s9);
+    }
+
+    .next {
+        display: grid;
+        gap: var(--s2);
+        text-decoration: none;
+    }
+
+    .next b {
+        font-size: clamp(1.8rem, 4vw, 3.2rem);
+    }
+
+    .next:hover b {
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+    }
+
+    @media (max-width: 720px) {
+        .bullets li,
+        dl div {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        dd {
+            grid-column: 1;
+        }
+    }
+</style>

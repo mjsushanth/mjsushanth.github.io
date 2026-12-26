@@ -1,0 +1,290 @@
+---
+const sides = {
+    for: {
+        model: 'gpt-oss-20b',
+        label: 'For',
+        round: 'round 2',
+        quote: 'tenure does not eliminate performance reviews; it merely requires that any removal be justified with documented evidence',
+        mean: '8.38',
+    },
+    against: {
+        model: 'gemma-4-e4b',
+        label: 'Against',
+        round: 'round 1',
+        quote: 'when applied to the K-12 setting, where the entry point is mass and the service is immediate, tenure ceases to be a shield and becomes a barrier',
+        mean: '7.56',
+    },
+};
+const rows = [
+    { name: 'Logical', for: ['9.0', '9.0'], against: ['8.0', '8.0'] },
+    { name: 'Factual', for: ['7.0', '7.0'], against: ['5.0', '6.0'] },
+    { name: 'Rhetorical', for: ['9.0', '9.0'], against: ['9.0', '8.0'] },
+    { name: 'Audience', for: ['9.0', '8.0'], against: ['8.5', '8.0'] },
+];
+const keys = ['for', 'against'] as const;
+---
+
+<div class="board">
+    <div class="quotes">
+        {
+            keys.map((key) => (
+                <figure class={key}>
+                    <figcaption>
+                        <b>{sides[key].model}</b>
+                        <span>{sides[key].label}, {sides[key].round}</span>
+                    </figcaption>
+                    <blockquote>“{sides[key].quote}”</blockquote>
+                </figure>
+            ))
+        }
+    </div>
+    <div class="scores" data-play>
+        <div class="means">
+            <p class="for"><b>{sides.for.mean}</b><span>Panel mean, for</span></p>
+            <p class="against"><b>{sides.against.mean}</b><span>Panel mean, against</span></p>
+        </div>
+        <table>
+            <caption class="sr-only">Scores from two judges for each side</caption>
+            <tbody>
+                {
+                    rows.map((row) => (
+                        <tr>
+                            <td class="for">
+                                {row.for.map((score, judge) => (
+                                    <span class="score">
+                                        <span class="figure"><span class="sr-only">For, judge {judge + 1}: </span>{score}</span>
+                                        <span class="track"><span class="bar" style={`width: ${Number(score) * 10}%`} /></span>
+                                    </span>
+                                ))}
+                            </td>
+                            <th scope="row">{row.name}</th>
+                            <td class="against">
+                                {row.against.map((score, judge) => (
+                                    <span class="score">
+                                        <span class="figure"><span class="sr-only">Against, judge {judge + 1}: </span>{score}</span>
+                                        <span class="track"><span class="bar" style={`width: ${Number(score) * 10}%`} /></span>
+                                    </span>
+                                ))}
+                            </td>
+                        </tr>
+                    ))
+                }
+            </tbody>
+        </table>
+        <p class="note">One recorded debate: Should teachers get tenure? Sixteen scores from two judges. In each pair, judge 1 is the upper bar.</p>
+    </div>
+</div>
+
+<style>
+    .quotes,
+    .means {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: var(--s8);
+    }
+
+    figure.for,
+    .means .for {
+        text-align: right;
+    }
+
+    figcaption {
+        display: grid;
+        line-height: 1.35;
+    }
+
+    figcaption b {
+        font-size: 1.5rem;
+        font-stretch: 104%;
+        font-weight: 640;
+        letter-spacing: -0.02em;
+    }
+
+    .for figcaption b,
+    .for b {
+        color: var(--for-tint);
+    }
+
+    .against figcaption b,
+    .against b {
+        color: var(--against-tint);
+    }
+
+    blockquote {
+        max-width: 27em;
+        margin-top: var(--s4);
+        font-size: var(--lead);
+        line-height: 1.4;
+        text-wrap: pretty;
+    }
+
+    .for blockquote {
+        margin-left: auto;
+    }
+
+    .means {
+        margin-top: var(--s7);
+    }
+
+    .means b {
+        display: block;
+        font-size: clamp(3.4rem, 8vw, 6.6rem);
+        font-stretch: 104%;
+        font-weight: 640;
+        letter-spacing: -0.04em;
+        line-height: 1;
+    }
+
+    table {
+        width: 100%;
+        margin-top: var(--s5);
+        table-layout: fixed;
+        border-collapse: collapse;
+    }
+
+    tbody th {
+        width: 9rem;
+        text-align: center;
+        font-weight: 640;
+    }
+
+    tbody td {
+        width: calc(50% - 4.5rem);
+        padding-block: var(--s3);
+        border-top: 1px solid var(--rule-paper);
+    }
+
+    tbody th {
+        border-top: 1px solid var(--rule-paper);
+    }
+
+    .score {
+        display: flex;
+        align-items: center;
+        gap: var(--s3);
+        height: 26px;
+    }
+
+    .for .score {
+        flex-direction: row;
+    }
+
+    .against .score {
+        flex-direction: row-reverse;
+    }
+
+    .figure {
+        width: 2.2em;
+        flex: none;
+        font-weight: 600;
+    }
+
+    .against .figure {
+        text-align: right;
+    }
+
+    .track {
+        display: flex;
+        flex: 1;
+        height: 14px;
+    }
+
+    .for .track {
+        justify-content: flex-end;
+    }
+
+    .bar {
+        display: block;
+        height: 100%;
+        border-radius: 3px;
+    }
+
+    .for .bar {
+        background: var(--for-tint);
+        transform-origin: right;
+    }
+
+    .against .bar {
+        background: var(--against-tint);
+        transform-origin: left;
+    }
+
+    .score + .score .bar {
+        opacity: 0.6;
+    }
+
+    .armed:not(.play) .bar {
+        transform: scaleX(0);
+    }
+
+    .play .bar {
+        transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    .note {
+        margin-top: var(--s5);
+        text-align: center;
+        font-size: 0.95rem;
+    }
+
+    @media (max-width: 720px) {
+        .quotes {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        figure {
+            padding: var(--s6) var(--gutter);
+            margin-inline: calc(-1 * var(--gutter));
+        }
+
+        figure.for,
+        .means .for {
+            text-align: left;
+        }
+
+        .for blockquote {
+            margin-left: 0;
+        }
+
+        figure.for {
+            background: var(--for-ground);
+        }
+
+        figure.against {
+            background: var(--against-ground);
+        }
+
+        .scores {
+            margin-inline: calc(-1 * var(--gutter));
+            padding: var(--s6) var(--s3);
+            background: linear-gradient(90deg, var(--for-ground) 50%, var(--against-ground) 50%);
+        }
+
+        .means {
+            margin-top: 0;
+            column-gap: var(--s6);
+        }
+
+        .means .against {
+            text-align: right;
+        }
+
+        tbody th {
+            width: 5.4rem;
+            font-size: 0.85rem;
+        }
+
+        tbody td {
+            width: calc(50% - 2.7rem);
+        }
+
+        .score {
+            gap: var(--s2);
+            font-size: 0.85rem;
+        }
+
+        .note {
+            padding-inline: var(--s3);
+        }
+    }
+</style>

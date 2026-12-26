@@ -1,0 +1,362 @@
+---
+import Button from '../components/Button.astro';
+import Out from '../components/Out.astro';
+import WorkCard from '../components/WorkCard.astro';
+import { flagships, jobs, rich, skills } from '../data/home';
+import { email, github, intro, labs, linkedin, moreWork } from '../data/projects';
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/url';
+---
+
+<Base title="Joel Markapudi - AI/ML Portfolio" description="AI/ML engineer. I build AI and data systems you can check." path="/" home>
+    <section class="intro wrap">
+        <div>
+            <h1 class="display">AI/ML engineer. I build AI and data systems you can check.</h1>
+            <div class="actions">
+                <Button href={`mailto:${email}`} kind="primary">Email me</Button>
+                <Button href={linkedin}>LinkedIn</Button>
+                <Button href={github}>GitHub</Button>
+            </div>
+        </div>
+        <dl>
+            <div>
+                <dt>Chicago Education Advocacy Cooperative</dt>
+                <dd>Data Science Fellow, August 2026 to present</dd>
+            </div>
+            <div>
+                <dt>Innova Solutions</dt>
+                <dd>Data and ML Engineer, 2019 to 2023</dd>
+            </div>
+            <div>
+                <dt>Northeastern University</dt>
+                <dd>M.S. in Artificial Intelligence, GPA 3.9</dd>
+            </div>
+        </dl>
+    </section>
+
+    <section id="projects" class="wrap">
+        <h2 class="display">Projects</h2>
+        <div class="grid">
+            {flagships.map((card, i) => <WorkCard card={card} wide={i < 2} />)}
+        </div>
+    </section>
+
+    <section id="experience" class="wrap">
+        <h2 class="display">Experience</h2>
+        <div class="jobs">
+            {
+                jobs.map((job) => (
+                    <article>
+                        <h3>{job.role}</h3>
+                        <p class="when">
+                            {job.place}
+                            <br />
+                            {job.dates}
+                        </p>
+                        <ul>
+                            {job.points.map((point) => (
+                                <li set:html={rich(point)} />
+                            ))}
+                        </ul>
+                        {job.links.length > 0 && (
+                            <div class="actions">
+                                {job.links.map((link) => (
+                                    <Button href={link.href}>{link.label}</Button>
+                                ))}
+                            </div>
+                        )}
+                    </article>
+                ))
+            }
+        </div>
+    </section>
+
+    <section id="skills" class="wrap">
+        <h2 class="display">Skills</h2>
+        <dl class="list">
+            {
+                skills.map(({ group, items }) => (
+                    <div>
+                        <dt>{group}</dt>
+                        <dd>{items}</dd>
+                    </div>
+                ))
+            }
+        </dl>
+    </section>
+
+    <section id="more" class="wrap">
+        <h2 class="display">More projects</h2>
+        <div class="list">
+            {
+                moreWork.map((item) => (
+                    <article>
+                        <h3>
+                            <a href={href(`${item.slug}.html`)}>{item.name}</a>
+                        </h3>
+                        <p>{item.card?.summary}</p>
+                        <p class="links">
+                            {item.card?.links.map((link) => (
+                                <a href={link.href} target="_blank" rel="noopener">
+                                    {link.label}
+                                    <Out />
+                                </a>
+                            ))}
+                        </p>
+                    </article>
+                ))
+            }
+        </div>
+        <h3 class="labs">Labs and experiments</h3>
+        <div class="list">
+            {
+                labs.map((lab) => (
+                    <article>
+                        <h4>{lab.title}</h4>
+                        <p>{lab.text}</p>
+                        <p class="links">
+                            {lab.links.map((link) => (
+                                <a href={link.href} target="_blank" rel="noopener" aria-label={`${link.label}: ${lab.title}`}>
+                                    {link.label}
+                                    <Out />
+                                </a>
+                            ))}
+                        </p>
+                    </article>
+                ))
+            }
+        </div>
+    </section>
+
+    <section id="contact" class="contact">
+        <div class="wrap">
+            <p class="lead" set:html={intro} />
+            <div class="actions">
+                <Button href={`mailto:${email}`} kind="primary">Email me</Button>
+                <Button href={linkedin}>LinkedIn</Button>
+                <Button href={github}>GitHub</Button>
+            </div>
+        </div>
+    </section>
+</Base>
+
+<script>
+    // Opening a card shows its panel on the next row. One card is open at a time.
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-card] h3 button')];
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function set(button: HTMLButtonElement, open: boolean) {
+        button.setAttribute('aria-expanded', String(open));
+        button.closest('[data-card]')!.classList.toggle('open', open);
+        document.getElementById(button.getAttribute('aria-controls')!)!.hidden = !open;
+    }
+
+    for (const button of buttons) {
+        button.addEventListener('click', () => {
+            const open = button.getAttribute('aria-expanded') !== 'true';
+            const before = button.getBoundingClientRect().top;
+            const update = () => {
+                for (const other of buttons) set(other, other === button && open);
+                // Closing a panel above would move this card, so hold it in place.
+                window.scrollBy({ top: button.getBoundingClientRect().top - before, behavior: 'instant' });
+            };
+            if (still || !document.startViewTransition) update();
+            // A quick second click skips the first animation, which is fine.
+            else document.startViewTransition(update).ready.catch(() => {});
+        });
+    }
+</script>
+
+<style>
+    section {
+        scroll-margin-top: var(--s4);
+    }
+
+    .intro {
+        display: grid;
+        grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+        gap: var(--s7);
+        align-items: end;
+        padding-block: 36px 52px;
+    }
+
+    h1 {
+        max-width: 15em;
+        margin-bottom: var(--s5);
+        font-size: var(--h1);
+    }
+
+    .intro dl {
+        display: grid;
+        gap: 18px;
+    }
+
+    dt {
+        font-weight: 620;
+    }
+
+    dd,
+    .when {
+        color: var(--ink-2);
+        line-height: 1.45;
+    }
+
+    h2 {
+        margin-bottom: 20px;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        grid-auto-flow: dense;
+        gap: 20px;
+    }
+
+    #experience,
+    #skills,
+    #more {
+        padding-top: var(--s8);
+    }
+
+    .jobs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .jobs article {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 26px 28px 28px;
+        border: 1px solid var(--rule);
+        border-radius: var(--r-card);
+        background: var(--paper);
+    }
+
+    .jobs h3 {
+        font-size: 1.28rem;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+    }
+
+    .jobs ul {
+        display: grid;
+        gap: 11px;
+        margin-block: 18px var(--s5);
+        padding-left: 1.15em;
+        list-style: disc;
+        line-height: 1.5;
+    }
+
+    .jobs li {
+        padding-left: var(--s1);
+    }
+
+    .jobs li::marker {
+        color: var(--ink-2);
+    }
+
+    .jobs li :global(strong) {
+        font-weight: 640;
+    }
+
+    .jobs .actions {
+        margin-top: auto;
+    }
+
+    .list {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 32px 40px;
+    }
+
+    .list article,
+    .list div {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding-top: var(--s4);
+        border-top: 1px solid var(--rule);
+    }
+
+    .list h3,
+    .list h4 {
+        font-size: 1.06rem;
+        font-weight: 600;
+        line-height: 1.3;
+    }
+
+    .list h3 a {
+        text-decoration: none;
+    }
+
+    .list h3 a:hover {
+        text-decoration: underline;
+    }
+
+    .list p,
+    .list dd {
+        color: var(--ink-2);
+        font-size: 15px;
+        line-height: 1.5;
+    }
+
+    .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 18px;
+    }
+
+    .links a {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 36px;
+        color: var(--blue);
+        font-weight: 560;
+    }
+
+    .labs {
+        margin: 56px 0 20px;
+        font-size: 1.2rem;
+        font-weight: 600;
+    }
+
+    .contact {
+        margin-top: var(--s8);
+        padding-block: var(--s7);
+        border-top: 1px solid var(--rule);
+        background: var(--mist-2);
+    }
+
+    .contact p {
+        max-width: 62ch;
+        margin-bottom: var(--s5);
+        font-size: 1.1rem;
+        line-height: 1.55;
+    }
+
+    @media (max-width: 860px) {
+        .intro {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 28px;
+            padding-block: 20px 40px;
+        }
+
+        .jobs,
+        .list {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .jobs article {
+            padding: 22px 20px 24px;
+        }
+
+        #experience,
+        #skills,
+        #more {
+            padding-top: var(--s7);
+        }
+    }
+</style>
