@@ -147,11 +147,11 @@ export const pages: Record<string, PageCopy> = {
     },
     "text-to-pose": {
         "title": "Text-to-Pose: Taking a Text-to-Motion Pipeline Apart",
-        "summary": "Two rounds of research on turning a sentence into a human pose. In round one, a two-person course project, we built a CLIP-conditioned diffusion model from scratch. In round two I went back and took it apart: what was broken, what the standard scores can really show, and whether the text encoder's blind spots reach the motion.",
+        "summary": "Two rounds of research on turning a sentence into a human pose. In round one I built a CLIP-conditioned diffusion model from scratch. In round two I went back and took it apart: what was broken, what the standard scores can really show, and whether the text encoder's blind spots reach the motion.",
         "bullets": [
             {
                 "lead": "Round One: The Model",
-                "text": "Built a CNN-Transformer UNet in PyTorch that denoises a 22-joint pose, guided by CLIP text embeddings through cross-attention, with bone-length losses and a 1000-step noise schedule. The training loss fell, but we had no measure of whether the poses were any good."
+                "text": "Built a CNN-Transformer UNet in PyTorch that denoises a 22-joint pose, guided by CLIP text embeddings through cross-attention, with bone-length losses and a 1000-step noise schedule. The training loss fell, but I had no measure of whether the poses were any good."
             },
             {
                 "lead": "Round Two: Finding the Bug",
@@ -285,7 +285,7 @@ export const pages: Record<string, PageCopy> = {
     },
     "multiview-3d": {
         "title": "Multi-View 3D Scene Analysis on ETH3D",
-        "summary": "A 10k+ line pipeline that finds, checks and tracks matching points across photos of one scene, using the ETH3D dataset. This is the stage a 3D reconstruction stands on: if the matches are wrong, the model of the scene is wrong too. The report is co-authored with Dongwook Lee.",
+        "summary": "A 10k+ line pipeline that finds, checks and tracks matching points across photos of one scene, using the ETH3D dataset. This is the stage a 3D reconstruction stands on: if the matches are wrong, the model of the scene is wrong too.",
         "bullets": [
             {
                 "lead": "Feature Extraction",
@@ -335,7 +335,7 @@ export const pages: Record<string, PageCopy> = {
     },
     "protein-prediction": {
         "title": "Protein Structure Prediction",
-        "summary": "Predicts whether each part of a protein is a helix, a sheet or a coil, from its amino acid sequence. A three-person course project that compared four kinds of model on the CB513 benchmark (514 proteins). I built the HMM and the CRF, and the CRF reached 67.17% accuracy.",
+        "summary": "Predicts whether each part of a protein is a helix, a sheet or a coil, from its amino acid sequence. I compared four kinds of model on the CB513 benchmark (514 proteins), and the CRF I designed features for reached 67.17% accuracy.",
         "bullets": [
             {
                 "lead": "Multi-Architecture Comparison",
@@ -421,7 +421,7 @@ export const pages: Record<string, PageCopy> = {
     },
     "artist-classification": {
         "title": "Artist Classification",
-        "summary": "Can a computer tell who painted a picture? A three-person course project that compared classic computer vision, deep networks and autoencoders on 8,774 paintings by 50 artists. I focused on the autoencoder study.",
+        "summary": "Can a computer tell who painted a picture? I compared classic computer vision, deep networks and autoencoders on 8,774 paintings by 50 artists.",
         "bullets": [
             {
                 "lead": "Classic Vision Pipeline",

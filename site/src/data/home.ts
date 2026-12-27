@@ -86,7 +86,7 @@ export const flagships: HomeCard[] = [
             '**Built a CRF that reached 67.17% accuracy** on the CB513 benchmark, balanced across all three shapes.',
             '**Designed features for sheets**, the hard case, so the model can link residues that sit apart in the sequence.',
             '**Explained why the HMM failed**: it collapsed into predicting almost only coil, even with balancing.',
-            '**Compared four kinds of model** as a team of three. An SVM on evolutionary profiles scored highest, at 74.91%.',
+            '**Compared four kinds of model.** An SVM on evolutionary profiles scored highest, at 74.91%.',
         ],
         skills: ['Conditional random fields', 'Hidden Markov models', 'Feature engineering', 'SVM', 'BiLSTM', 'Bioinformatics'],
     },
@@ -95,7 +95,7 @@ export const flagships: HomeCard[] = [
         line: 'Who painted it? Classic computer vision against deep networks.',
         stack: 'SIFT, SVM, CNNs, autoencoders',
         points: [
-            '**Compared three approaches** on 8,774 paintings by 50 artists, as a team of three.',
+            '**Compared three approaches** on 8,774 paintings by 50 artists.',
             '**Classic image features held up best on little data**: 47.2%, against 39.84% for ResNet-50 and 38.26% for VGG-16.',
             '**Adding the genre lifted accuracy to 89.2%**, which shows how much context a picture alone leaves out.',
             '**Ran the autoencoder study**, with two image sizes and three clustering methods. The best result was 31% on 5 artists.',
@@ -108,7 +108,7 @@ export const flagships: HomeCard[] = [
         line: 'Research in two rounds: build a text-to-pose model, then find out what it really learned.',
         stack: 'Diffusion, CLIP, PyTorch',
         points: [
-            '**Round one: built a CLIP-guided diffusion model from scratch**, as a team of two. Its loss fell, but we had no measure of pose quality.',
+            '**Round one: built a CLIP-guided diffusion model from scratch.** Its loss fell, but I had no measure of pose quality.',
             '**Round two: found the silent bug.** The model had been trained on the wrong 66 of 263 numbers in every frame.',
             '**Showed why a lower loss can mislead**: with guidance in the wrong place, the model learns to ignore the caption.',
             '**Built an evaluation that matches published work**: 0.617 for the released MDM model, against 0.611 in its paper.',
