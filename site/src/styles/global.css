@@ -228,6 +228,24 @@ iframe:focus-visible {
     background: linear-gradient(90deg, var(--for-ground) 50%, var(--against-ground) 50%);
 }
 
+.theme-scene {
+    --tint: var(--scene-b);
+    --signal: var(--moss);
+    background: linear-gradient(180deg, var(--scene-b), var(--scene-a));
+}
+
+.theme-fold {
+    --tint: var(--fold-b);
+    --signal: var(--violet);
+    background: linear-gradient(180deg, var(--fold-b), var(--fold-a));
+}
+
+.theme-art {
+    --tint: var(--art-b);
+    --signal: var(--umber);
+    background: linear-gradient(180deg, var(--art-b), var(--art-a));
+}
+
 .mist,
 .theme-plain {
     --tint: var(--mist-2);
@@ -252,6 +270,8 @@ iframe:focus-visible {
 @media (max-width: 420px) {
     .btn {
         padding-inline: 15px;
+        max-width: 100%;
+        white-space: normal;
     }
 }
 

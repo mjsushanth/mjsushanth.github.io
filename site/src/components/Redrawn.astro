@@ -1,0 +1,37 @@
+---
+interface Props {
+    caption?: boolean;
+}
+
+const { caption = false } = Astro.props;
+const paintings = ['a forest path', 'a village house', 'a man in a dark suit'];
+---
+
+<figure>
+    <div class="tiles">
+        {paintings.map((name, i) => <img src={`/media/art-${i + 1}-original.webp`} width="177" height="177" alt={`Painting of ${name}`} />)}
+        {paintings.map((name, i) => <img src={`/media/art-${i + 1}-redrawn.webp`} width="177" height="177" alt={`The same painting of ${name}, redrawn by the autoencoder as a blur of its colours`} />)}
+    </div>
+    {caption && <figcaption>Top: paintings from the dataset. Bottom: how the autoencoder redrew them. The colours survive and the brushwork is gone.</figcaption>}
+</figure>
+
+<style>
+    .tiles {
+        display: grid;
+        grid-template-columns: repeat(3, auto);
+        justify-content: start;
+        gap: var(--s2);
+    }
+
+    img {
+        display: block;
+        width: var(--tile, 177px);
+        height: auto;
+        border-radius: 6px;
+    }
+
+    figcaption {
+        margin-top: var(--s4);
+        font-size: 0.95rem;
+    }
+</style>

@@ -3,9 +3,13 @@ import Actions from '../components/Actions.astro';
 import Button from '../components/Button.astro';
 import CitedAnswer from '../components/CitedAnswer.astro';
 import DebateBoard from '../components/DebateBoard.astro';
+import Decode from '../components/Decode.astro';
+import Fold from '../components/Fold.astro';
 import Gallery from '../components/Gallery.astro';
+import Matches from '../components/Matches.astro';
 import Out from '../components/Out.astro';
 import PoseStage from '../components/PoseStage.astro';
+import Redrawn from '../components/Redrawn.astro';
 import Slides from '../components/Slides.astro';
 import TraceFlow from '../components/TraceFlow.astro';
 import { projects } from '../data/projects';
@@ -60,7 +64,20 @@ const technical = project.technical.map((item) => {
                 </div>
             )}
             {project.slug === 'finsights' && <div class="answer"><CitedAnswer /></div>}
-            {project.slug === 'text-to-pose' && <PoseStage />}
+            {project.slug === 'multiview-3d' && <Matches />}
+            {project.slug === 'protein-prediction' && (
+                <figure class="fold">
+                    <Fold />
+                    <figcaption>The start of one CB513 protein with its true labels: sheets as arrows, a helix as a coil of ribbon, and plain chain between them.</figcaption>
+                </figure>
+            )}
+            {project.slug === 'artist-classification' && <div class="paintings"><Redrawn caption /></div>}
+            {project.slug === 'text-to-pose' && (
+                <figure class="decode">
+                    <Decode />
+                    <figcaption>One real frame from the dataset. Round one read it the wrong way, on the left.</figcaption>
+                </figure>
+            )}
             {project.slug === 'socraitic' && <DebateBoard />}
             {!flagship && project.figure && (
                 <p class="figure">
@@ -95,6 +112,12 @@ const technical = project.technical.map((item) => {
             </section>
         )}
 
+        {project.slug === 'text-to-pose' && (
+            <section class="stage-part">
+                <h2 class="part">Motions from the released model</h2>
+                <PoseStage />
+            </section>
+        )}
         {project.slug === 'fundtrail' && <Gallery />}
         {project.slug === 'ai-claims-investigator' && <Slides />}
 
@@ -196,6 +219,29 @@ const technical = project.technical.map((item) => {
         height: auto;
         border-radius: var(--r-media);
         box-shadow: 0 24px 60px var(--shadow);
+    }
+
+    .fold {
+        padding-block: var(--s4);
+    }
+
+    .paintings {
+        width: fit-content;
+        max-width: 100%;
+        --tile: min(177px, 29vw);
+    }
+
+    .decode {
+        max-width: 44rem;
+    }
+
+    .decode :global(.pair) {
+        height: clamp(240px, 36vw, 380px);
+    }
+
+    .top figcaption {
+        margin-top: var(--s4);
+        font-size: 0.95rem;
     }
 
     .answer {

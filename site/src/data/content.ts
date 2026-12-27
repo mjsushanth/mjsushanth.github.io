@@ -146,59 +146,61 @@ export const pages: Record<string, PageCopy> = {
         ]
     },
     "text-to-pose": {
-        "title": "Text-to-Pose: CLIP-Conditioned Diffusion for 3D Human Pose",
-        "summary": "A CLIP-conditioned diffusion model that turns captions into 3D human skeletons on HumanML3D, paired with retrieval evaluators and conditioning analysis to test how well it works. Built in PyTorch around a 22-joint, 66-dimensional pose representation.",
+        "title": "Text-to-Pose: Taking a Text-to-Motion Pipeline Apart",
+        "summary": "Two rounds of research on turning a sentence into a human pose. In round one, a two-person course project, we built a CLIP-conditioned diffusion model from scratch. In round two I went back and took it apart: what was broken, what the standard scores can really show, and whether the text encoder's blind spots reach the motion.",
         "bullets": [
             {
-                "lead": "Data and Task Design",
-                "text": "Reduced HumanML3D motion to 66-D static poses and used k-means with balanced sampling across 8 clusters, since one cluster held 49.6% of the data. Captions were cut to the first action using POS tags."
+                "lead": "Round One: The Model",
+                "text": "Built a CNN-Transformer UNet in PyTorch that denoises a 22-joint pose, guided by CLIP text embeddings through cross-attention, with bone-length losses and a 1000-step noise schedule. The training loss fell, but we had no measure of whether the poses were any good."
             },
             {
-                "lead": "Cross-Modal Architecture",
-                "text": "Built a hybrid CNN-Transformer UNet that projects frozen CLIP ViT-B/32 embeddings from 512D to 256D and injects them by cross-attention at several scales: coarse layers for global posture, fine layers for limb placement."
+                "lead": "Round Two: Finding the Bug",
+                "text": "Each frame of the dataset holds 263 numbers, and round one had read the wrong 66 of them. Nothing crashed. It showed up when I checked that a bone should keep its length from frame to frame."
             },
             {
-                "lead": "Training and Guidance",
-                "text": "Trained a 1000-step DDPM with a squared-cosine noise schedule, mixed precision and OneCycleLR, using dual-pass classifier-free guidance ramped from 2.0 to 7.0. Ran ablations over guidance strength and conditioning dropout, and cut training time per step by 9.9x."
+                "lead": "Guidance in the Wrong Place",
+                "text": "Round one mixed guidance into the training loss. I rebuilt that setup and showed the model learns to ignore the caption while its loss looks better than the correct version's."
             },
             {
-                "lead": "Anatomical Correctness",
-                "text": "Added bone-length and pelvis-spine-extremity chain losses in denormalized metric space, reaching a final anatomy loss of 0.07. Also traced a pose-decoding bug to the wrong 66 of 263 per-frame features; fixing it restored constant bone lengths."
+                "lead": "An Evaluation I Could Trust",
+                "text": "Built a scoring harness and ran the released MDM model through it on 4,640 generated motions. It scored 0.617 on R-Precision against 0.611 in the paper, and I ran a second, independent evaluator beside it as a cross-check."
             },
             {
-                "lead": "Evaluation and Results",
-                "text": "Built a text-motion retrieval evaluator that reproduces the published R-Precision top-3 of 0.797 on real motions, confirmed by a second independent evaluator. Scored with it, a 17.9M-parameter MDM trained for 3,000 steps reaches 3.17x chance on held-out captions. Also built pose visualizers and an interactive caption-retrieval demo."
+                "lead": "Does CLIP Know Left From Right?",
+                "text": "Barely. Sentences that differ only by left or right sit closer together in CLIP than sentences that differ by another word. I then tested whether that hurts the generated motion, and both evaluators found no measurable effect."
             },
             {
-                "lead": "Conditioning Analysis",
-                "text": "Found that CLIP separates left from right poorly, yet 4,640 test captions show no spatial gap. Truncating captions to the first action dropped R-Precision from 0.8013 to 0.6563."
+                "lead": "How Far to Trust the Scores",
+                "text": "Measured the noise floor of the usual metrics. FID between two sets of real motion should be near zero, yet it read 1.577 with 128 samples a side and 0.109 with 2,000."
             }
         ],
         "technical": [
-            "Spatial probe: caption pairs differing only by left vs right embed closer in CLIP than pairs differing by a comparable non-spatial word (Cohen's d 0.995, n = 40 per group), and 57.6% of 24,503 captions use spatial words",
-            "Evaluator check: reproduces the published R-Precision top-3 of 0.797 on real motions across five full-split runs",
-            "Seed noise: the control arm scored 0.2969 and 0.3438 R-Precision across two seeds, the same size as the arm-to-arm gap, and FID swung from 7.209 to 11.044 within one arm",
-            "Detection bound: separating the truncation effect from noise would need about 1,780 generated samples per arm per seed"
+            "Spatial probe: Cohen's d of 0.995 with 40 pairs per group, and 57.6% of 24,503 captions use spatial words",
+            "Evaluator check: scores real motions at 0.797 R-Precision top-3, the published reference value",
+            "Caption truncation: cutting captions to the first action, as round one did, dropped R-Precision from 0.8013 to 0.6563",
+            "Seed noise: changing only the seed moved R-Precision from 0.2969 to 0.3438 on 128 samples, the same size as the effect being tested",
+            "Small retrain: a 17.9M-parameter MDM trained for 3,000 steps scored 3.17x chance on 128 held-out captions",
+            "Laptop training: about 10x faster per step on Apple's GPU than on CPU, after fixing three device bugs"
         ],
         "resources": [
             {
-                "label": "Design Documentation",
+                "label": "Round One Design",
                 "href": "https://github.com/mjsushanth/CLIP-Conditioned-Diffusion-T2Pose-Generation/blob/main/DESIGN_README.md"
             },
             {
-                "label": "Research Report",
+                "label": "Round One Report",
                 "href": "https://github.com/mjsushanth/CLIP-Conditioned-Diffusion-T2Pose-Generation/blob/main/RESEARCH_README.md"
             },
             {
-                "label": "Diffusion Model Repository",
+                "label": "Round One Repository",
                 "href": "https://github.com/mjsushanth/CLIP-Conditioned-Diffusion-T2Pose-Generation"
             },
             {
-                "label": "Evaluation Findings",
+                "label": "Round Two Findings",
                 "href": "https://github.com/mjsushanth/T2P-motion-gen-redo/blob/main/RESULTS.md"
             },
             {
-                "label": "Evaluation Repository",
+                "label": "Round Two Repository",
                 "href": "https://github.com/mjsushanth/T2P-motion-gen-redo"
             },
             {
@@ -283,30 +285,39 @@ export const pages: Record<string, PageCopy> = {
     },
     "multiview-3d": {
         "title": "Multi-View 3D Scene Analysis on ETH3D",
-        "summary": "10k+ LOC pipeline for pose-guided multi-view feature correspondence on the ETH3D dataset (scene, feature-track, and SfM analysis), built to find reliable matches across cluttered scenes and varying baselines.",
+        "summary": "A 10k+ line pipeline that finds, checks and tracks matching points across photos of one scene, using the ETH3D dataset. This is the stage a 3D reconstruction stands on: if the matches are wrong, the model of the scene is wrong too. The report is co-authored with Dongwook Lee.",
         "bullets": [
             {
-                "lead": "Pose-Guided Correspondence",
-                "text": "Camera poses and view-overlap analysis select candidate view pairs before matching. SIFT features (1.0M+ across 25.7MP views) are matched with a FLANN KD-tree and Lowe ratio test."
+                "lead": "Feature Extraction",
+                "text": "Extracted 1.01 million SIFT features from 18 photos of a courtyard at 25.7 megapixels each, about 56,000 per photo."
             },
             {
-                "lead": "Validation and Multi-View Tracks",
-                "text": "Matches are verified with RANSAC and epipolar constraints, rejecting unstable matches and low-baseline pairs. Survivors are promoted into 438 multi-view tracks using match-quality scoring and occlusion-aware masking."
+                "lead": "Matching and Geometric Checks",
+                "text": "Matched features with a FLANN KD-tree and Lowe's ratio test, then kept only the matches that agree with one camera geometry, using RANSAC on the fundamental matrix. Of the candidates, 3,281 matches over 17 photo pairs survived."
             },
             {
-                "lead": "COLMAP Integration",
-                "text": "Custom keypoints, descriptors and two-view geometry were written into a COLMAP database, so its incremental mapper consumed these correspondences without re-extraction."
+                "lead": "Multi-View Tracks",
+                "text": "Linked the surviving matches into 438 tracks, each following the same physical point across 3.5 photos on average, with quality scores for every pair."
             },
             {
-                "lead": "Preprocessing and Reproducibility",
-                "text": "GPU preprocessing (PyTorch LAB color transforms, CLAHE, bilateral filtering) yields 56K+ features per image on representative scenes. HDF5 and JSON artifacts per scene capture intrinsics, poses, feature maps and match statistics for reproducible runs."
+                "lead": "Image Preprocessing",
+                "text": "Wrote the RGB to XYZ to LAB conversion by hand in PyTorch, then applied local contrast (CLAHE) and bilateral filtering to the brightness channel before detecting features."
             },
             {
-                "lead": "Scope and Depth",
-                "text": "The work goes deep on correspondence, feature-track and SfM-readiness analysis, and runs through to COLMAP's mapper rather than a full reconstruction."
+                "lead": "COLMAP Hand-Off",
+                "text": "Wrote my own keypoints, descriptors and two-view geometry into a COLMAP database, which passed validation with all 18 photos. The project ends there: the 3D reconstruction itself did not complete."
+            },
+            {
+                "lead": "What I Would Do Next",
+                "text": "Pair selection was designed around camera poses and view overlap, but the recorded run only matched neighbouring photos. The next steps are matches between far-apart views and a score against ETH3D's laser scans."
             }
         ],
-        "technical": [],
+        "technical": [
+            "Matcher: FLANN with 5 trees and 50 checks, ratio test at 0.85",
+            "RANSAC: 10 px threshold, 0.99 confidence, 2,000 iterations",
+            "SIFT: no feature cap, 3 octave layers, contrast 0.04, edge 10, sigma 1.6",
+            "Outputs: HDF5 and JSON files per scene with intrinsics, poses, features and match statistics"
+        ],
         "resources": [
             {
                 "label": "Implementation Flow",
@@ -324,11 +335,11 @@ export const pages: Record<string, PageCopy> = {
     },
     "protein-prediction": {
         "title": "Protein Structure Prediction",
-        "summary": "Implemented Hidden Markov Models, Conditional Random Fields, and BiLSTM architectures for secondary structure prediction on the CB513 benchmark (514 non-homologous proteins). The CRF model achieved 67% accuracy through specialized β-sheet detection features and position-specific evolutionary information.",
+        "summary": "Predicts whether each part of a protein is a helix, a sheet or a coil, from its amino acid sequence. A three-person course project that compared four kinds of model on the CB513 benchmark (514 proteins). I built the HMM and the CRF, and the CRF reached 67.17% accuracy.",
         "bullets": [
             {
                 "lead": "Multi-Architecture Comparison",
-                "text": "Built and evaluated an HMM with mixture-of-Gaussians emissions, a discriminative CRF with enhanced feature engineering, an SVM on 533-dimensional PSSM-based features (74.91% accuracy), and a BiLSTM with bidirectional context encoding."
+                "text": "Compared an HMM with mixture-of-Gaussians emissions, a CRF with engineered features, an SVM on 533-dimensional evolutionary profiles (74.91% accuracy, the highest) and a BiLSTM (67.34%)."
             },
             {
                 "lead": "Feature Engineering",
@@ -336,15 +347,15 @@ export const pages: Record<string, PageCopy> = {
             },
             {
                 "lead": "CRF Implementation",
-                "text": "Achieved balanced three-state predictions (helix/sheet/coil: 0.364/0.289/0.347) through discriminative optimization, with biologically meaningful structural transitions emerging without explicit enforcement."
+                "text": "Reached balanced predictions across the three shapes (helix, sheet, coil: 0.364, 0.289, 0.347). Realistic transitions between shapes came out of training without being enforced."
             },
             {
                 "lead": "Architectural Analysis",
-                "text": "Documented the limits of the generative HMM (state collapse despite adaptive balancing) against the discriminative CRF, which handled long-range structural dependencies through features."
+                "text": "Showed why the generative HMM failed: it collapsed into predicting almost only coil, even with adaptive balancing. The CRF avoided this by learning from features that reach across the sequence."
             },
             {
                 "lead": "Evaluation Framework",
-                "text": "Evaluated with structure-specific F1 scores (SVM helix F1: 0.9522) and confusion matrices. The comparison showed a strong link between evolutionary conservation patterns and structural predictability across the 514-sequence benchmark."
+                "text": "Scored each shape separately with F1 and confusion matrices, since overall accuracy hides a model that ignores one shape."
             }
         ],
         "technical": [
@@ -410,36 +421,35 @@ export const pages: Record<string, PageCopy> = {
     },
     "artist-classification": {
         "title": "Artist Classification",
-        "summary": "Comparative analysis of SVM-SIFT-BoVW, Convolutional Autoencoders, Variational Autoencoders, and CNNs (ResNet-50, VGG-16) for artistic style classification on 8,774 artworks from 50 artists. The classical SVM approach reached 89.2% accuracy, showing that texture-based features outperform semantic understanding for art classification.",
+        "summary": "Can a computer tell who painted a picture? A three-person course project that compared classic computer vision, deep networks and autoencoders on 8,774 paintings by 50 artists. I focused on the autoencoder study.",
         "bullets": [
             {
-                "lead": "SVM-SIFT-BoVW Pipeline",
-                "text": "Extracted SIFT features and built a Bag of Visual Words model with K-means (500 visual words from 6,858 training images), turning each image into a fixed-length histogram for classification."
+                "lead": "Classic Vision Pipeline",
+                "text": "Turned each painting into a histogram of 500 visual words built from SIFT features, with texture patterns (LBP) added, and classified it with an SVM. The visual words alone reached 47.2% over 50 artists."
             },
             {
-                "lead": "Multi-Level Feature Engineering",
-                "text": "Combined SIFT BoVW histograms with Local Binary Pattern descriptors (24 neighbors, radius 8) that encode brush strokes and surface texture, plus one-hot encoded metadata (genre reached 89.2% accuracy, nationality 58.06%)."
+                "lead": "Deep Networks",
+                "text": "ResNet-50 reached 39.84% and VGG-16 38.26% on all 50 artists, and 58.64% and 54.69% on a smaller set of 11 artists. With this little data, the classic features held up better."
             },
             {
-                "lead": "Classical vs Deep Learning Comparison",
-                "text": "The SVM (89.2% test accuracy, macro F1 0.831) clearly outperformed ResNet-50 (58.64% on an 11-artist subset), VGG-16 (54.69%) and Convolutional Autoencoders. Texture and brush-stroke patterns proved more discriminative than high-level semantics for style."
+                "lead": "Adding Context",
+                "text": "Adding each painter's genre to the SVM lifted accuracy to 89.2% (macro F1 0.831). Much of that gain comes from the genre label and not from the picture, so it shows the value of context more than of the vision model."
             },
             {
-                "lead": "Model Analysis and Insights",
-                "text": "Most misclassifications came from 19th century French artists with similar impressionist styles (overall precision 0.857, recall 0.827), so closely related movements are the weak spot while most of the 50 classes held up well."
+                "lead": "Autoencoder Study",
+                "text": "Designed convolutional autoencoders at 128 and 224 pixels, then grouped their features with k-means, Gaussian mixtures and hierarchical clustering on 2,660 paintings by 5 artists. The best result was 31%."
             },
             {
-                "lead": "Architecture Experimentation",
-                "text": "Evaluated unsupervised feature learning with Convolutional Autoencoders, using SMOTE balancing and inverse weighting on 2,660 images from 5 artists. Supervised models with hand-crafted features did better on this low-volume dataset."
+                "lead": "Why the Autoencoders Fell Short",
+                "text": "They kept the colours and layout and blurred away the brushwork, which is the part that tells painters apart. A low reconstruction error did not mean useful features."
+            },
+            {
+                "lead": "Where Mistakes Happen",
+                "text": "Most errors were between 19th century French painters with similar impressionist styles."
             }
         ],
         "technical": [],
-        "resources": [
-            {
-                "label": "GitHub Repository",
-                "href": "https://github.com/mjsushanth"
-            }
-        ]
+        "resources": []
     },
     "satellite-change-detection": {
         "title": "OSCD Sentinel-2 Satellite Change Detection",
@@ -592,7 +602,7 @@ export const cards: Record<string, Card> = {
         ]
     },
     "text-to-pose": {
-        "summary": "CLIP-conditioned diffusion model that generates 3D human skeletons from captions. A retrieval evaluator reproduces the published R-Precision of 0.797, and a conditioning analysis looks at how CLIP handles left and right.",
+        "summary": "Two rounds of research on turning text into human poses: a diffusion model built from scratch, then a careful study of what was broken and what the scores can show.",
         "links": [
             {
                 "label": "Model Repository",
@@ -626,7 +636,7 @@ export const cards: Record<string, Card> = {
         ]
     },
     "multiview-3d": {
-        "summary": "10k+ line pipeline for pose-guided multi-view feature correspondence on ETH3D, with RANSAC validation, occlusion-aware multi-view tracks and a COLMAP mapper integration.",
+        "summary": "Finds, checks and tracks matching points across photos of a scene on ETH3D, with RANSAC validation and a COLMAP database at the end.",
         "links": [
             {
                 "label": "Implementation",
@@ -661,7 +671,7 @@ export const cards: Record<string, Card> = {
         ]
     },
     "artist-classification": {
-        "summary": "Comparison of SVM-SIFT-BoVW, autoencoders and CNNs for artistic style classification across 50 artists. The classical SVM reached 89.2% accuracy, ahead of ResNet-50 and VGG-16.",
+        "summary": "Classic computer vision, CNNs and autoencoders compared on 8,774 paintings by 50 artists.",
         "links": []
     },
     "data-engineering": {

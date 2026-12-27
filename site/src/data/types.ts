@@ -41,7 +41,7 @@ export interface Action extends Link {
     extra?: boolean;
 }
 
-export type Theme = 'fundtrail' | 'claims' | 'finsights' | 'pose' | 'debate' | 'plain';
+export type Theme = 'fundtrail' | 'claims' | 'finsights' | 'pose' | 'debate' | 'scene' | 'fold' | 'art' | 'plain';
 
 export interface Project extends PageCopy {
     slug: string;

@@ -1,0 +1,89 @@
+---
+// The first residues of one CB513 protein with their true three-state labels.
+interface Props {
+    // The card shows a shorter stretch, so the letters stay readable.
+    from?: number;
+}
+
+const { from: start = 0 } = Astro.props;
+const residues = 'MFKVYGYDSNIHKCVYCDNAKRLLTVKKQPFEFINI'.slice(start);
+const labels = 'CEEEEECCCCCCCCHHHHHHHHHHHHCCCCEEEEEC'.slice(start);
+const step = 20;
+const mid = 44;
+
+const runs = [...labels].reduce<{ kind: string; from: number; to: number }[]>((list, kind, i) => {
+    const last = list.at(-1);
+    if (last?.kind === kind) last.to = i + 1;
+    else list.push({ kind, from: i, to: i + 1 });
+    return list;
+}, []);
+
+function helix(from: number, to: number): string {
+    const turns = Math.round((to - from) / 2);
+    const width = ((to - from) * step) / turns;
+    const bends = Array.from({ length: turns }, (_, i) => {
+        const x = from * step + i * width;
+        const peak = i % 2 ? mid + 34 : mid - 34;
+        return `Q${x + width / 2} ${peak} ${x + width} ${mid}`;
+    });
+    return `M${from * step} ${mid}${bends.join('')}`;
+}
+
+function arrow(from: number, to: number): string {
+    const [a, b] = [from * step, to * step];
+    const neck = b - 26;
+    return `M${a} ${mid - 10}H${neck}V${mid - 21}L${b} ${mid}L${neck} ${mid + 21}V${mid + 10}H${a}Z`;
+}
+---
+
+<svg viewBox={`-6 0 ${residues.length * step + 12} 124`} role="img" aria-label="Part of one protein: a sheet, then a helix, then another sheet, with the amino acid letters below">
+    {runs.map(({ kind, from, to }) => kind === 'C' && <path class="coil" d={`M${from * step} ${mid}H${to * step}`} />)}
+    {runs.map(({ kind, from, to }) => kind === 'H' && <path class="helix" d={helix(from, to)} />)}
+    {runs.map(({ kind, from, to }) => kind === 'E' && <path class="sheet" d={arrow(from, to)} />)}
+    {[...residues].map((letter, i) => <text class={labels[i]} x={i * step + step / 2} y="112">{letter}</text>)}
+</svg>
+
+<style>
+    svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+    }
+
+    path {
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .coil {
+        stroke: var(--ink-2);
+        stroke-width: 3.5;
+    }
+
+    .helix {
+        stroke: var(--helix);
+        stroke-width: 11;
+    }
+
+    .sheet {
+        fill: var(--sheet);
+        stroke: var(--sheet);
+        stroke-width: 3;
+    }
+
+    text {
+        fill: var(--ink-2);
+        font: 560 18px/1 var(--font);
+        text-anchor: middle;
+    }
+
+    text.H {
+        fill: var(--helix);
+    }
+
+    text.E {
+        fill: var(--sheet-ink);
+    }
+</style>

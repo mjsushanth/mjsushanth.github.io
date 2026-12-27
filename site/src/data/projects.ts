@@ -77,13 +77,13 @@ const extras: Record<string, Extra> = {
         theme: 'pose',
         actions: [
             openDeck('text-to-pose'),
-            secondary('text-to-pose', 'Model Repository', 'Repository'),
-            { ...secondary('text-to-pose', 'Evaluation Repository', 'Evaluation repository'), extra: true },
+            secondary('text-to-pose', 'Evaluation Repository', 'Repository'),
+            { ...secondary('text-to-pose', 'Model Repository', 'Round one repository'), extra: true },
         ],
         facts: [
-            { value: '0.797', label: 'published R-Precision reproduced' },
-            { value: '4,640', label: 'test captions checked' },
-            { value: '9.9x', label: 'faster training per step' },
+            { value: '0.617', label: 'measured on the released model, against 0.611 published' },
+            { value: '4,640', label: 'generated motions scored' },
+            { value: '2', label: 'independent evaluators' },
         ],
         deck: deck('text-to-pose'),
     },
@@ -102,10 +102,42 @@ const extras: Record<string, Extra> = {
         ],
         deck: deck('socraitic'),
     },
-    'multiview-3d': { name: 'Multi-View 3D', figure: { value: '438', label: 'multi-view tracks' } },
-    'protein-prediction': { name: 'Protein Structure Prediction', figure: { value: '67%', label: 'accuracy with the CRF' } },
+    'multiview-3d': {
+        name: 'Multi-View 3D',
+        theme: 'scene',
+        actions: [
+            { kind: 'primary', label: 'Repository', href: 'https://github.com/mjsushanth/MultiView_Image_Analysis_CS5330' },
+            secondary('multiview-3d', 'Report'),
+        ],
+        facts: [
+            { value: '1.01 million', label: 'features from 18 photos' },
+            { value: '3,281', label: 'matches kept after checking' },
+            { value: '438', label: 'points tracked across photos' },
+        ],
+    },
+    'protein-prediction': {
+        name: 'Protein Structure Prediction',
+        theme: 'fold',
+        actions: [
+            { kind: 'primary', label: 'Repository', href: 'https://github.com/mjsushanth/ML_Protein_Structure_Prediction' },
+            secondary('protein-prediction', 'Report'),
+        ],
+        facts: [
+            { value: '67.17%', label: 'accuracy with my CRF' },
+            { value: '514', label: 'proteins in the benchmark' },
+            { value: '4', label: 'kinds of model compared' },
+        ],
+    },
     'late-interaction': { name: 'Late-Interaction Retrieval', figure: { value: '38%', label: 'lower training loss' } },
-    'artist-classification': { name: 'Artist Classification', figure: { value: '89.2%', label: 'accuracy' } },
+    'artist-classification': {
+        name: 'Artist Classification',
+        theme: 'art',
+        facts: [
+            { value: '8,774', label: 'paintings by 50 artists' },
+            { value: '47.2%', label: 'accuracy from image features alone' },
+            { value: '89.2%', label: 'once the genre is added' },
+        ],
+    },
     'satellite-change-detection': {
         name: 'OSCD Change Detection',
         figure: { value: '1.6x', label: 'the classical F1' },
@@ -144,9 +176,6 @@ export function project(slug: string): Project {
 }
 
 export const moreWork = [
-    'multiview-3d',
-    'protein-prediction',
     'late-interaction',
-    'artist-classification',
     'satellite-change-detection',
 ].map(project);

@@ -53,19 +53,6 @@ export const flagships: HomeCard[] = [
         skills: ['RAG', 'Retrieval evaluation', 'Vector search', 'AWS Bedrock', 'Server-sent events', 'ECS Fargate', 'Cost modelling'],
     },
     {
-        slug: 'text-to-pose',
-        line: 'Type a caption, get a 3D human pose.',
-        stack: 'Diffusion, CLIP, PyTorch',
-        points: [
-            '**Built a CNN-Transformer diffusion model** that turns captions into 3D poses, guided by CLIP through cross-attention.',
-            '**Cut training time per step by 9.9x**, and ran ablations over guidance strength and conditioning dropout.',
-            '**Reproduced the published R-Precision of 0.797** with my own evaluator, confirmed by a second independent one.',
-            '**Found and fixed a silent decoding bug** that read the wrong 66 of 263 features in every frame.',
-            '**Tested how CLIP handles left and right**: it separates them poorly, yet 4,640 test captions show no spatial gap.',
-        ],
-        skills: ['Diffusion models', 'PyTorch', 'CLIP', 'Cross-attention', 'Ablation studies', 'Evaluation design'],
-    },
-    {
         slug: 'socraitic',
         line: 'Local LLMs debate a motion, and a panel of judges scores them.',
         stack: 'LangGraph, MCP, MLX',
@@ -77,6 +64,57 @@ export const flagships: HomeCard[] = [
             '**Exposed 9 tools and 7 resources over MCP**, with stdio and HTTP proven to behave the same.',
         ],
         skills: ['LangGraph', 'MCP', 'MLX', 'Local LLMs', 'Hybrid retrieval', 'LLM judges', 'Failure analysis'],
+    },
+    {
+        slug: 'multiview-3d',
+        line: 'Finds the same points across photos of a scene, the groundwork for 3D reconstruction.',
+        stack: 'OpenCV, PyTorch, COLMAP, ETH3D',
+        points: [
+            '**Extracted 1 million features** from 18 photos of one courtyard, at 25.7 megapixels each.',
+            '**Kept only the matches that fit one camera geometry**, using nearest-neighbour search, a ratio test and RANSAC.',
+            '**Linked them into 438 tracks**, each following one physical point across 3.5 photos on average.',
+            '**Wrote the colour conversion by hand in PyTorch**, then evened out contrast and noise before detecting features.',
+            '**Handed the result to COLMAP** as a validated database. The full 3D reconstruction is the open next step.',
+        ],
+        skills: ['Computer vision', 'Multi-view geometry', 'SIFT', 'RANSAC', 'OpenCV', 'PyTorch', 'COLMAP'],
+    },
+    {
+        slug: 'protein-prediction',
+        line: 'Predicts how each part of a protein folds: helix, sheet or coil.',
+        stack: 'CRF, HMM, SVM, BiLSTM',
+        points: [
+            '**Built a CRF that reached 67.17% accuracy** on the CB513 benchmark, balanced across all three shapes.',
+            '**Designed features for sheets**, the hard case, so the model can link residues that sit apart in the sequence.',
+            '**Explained why the HMM failed**: it collapsed into predicting almost only coil, even with balancing.',
+            '**Compared four kinds of model** as a team of three. An SVM on evolutionary profiles scored highest, at 74.91%.',
+        ],
+        skills: ['Conditional random fields', 'Hidden Markov models', 'Feature engineering', 'SVM', 'BiLSTM', 'Bioinformatics'],
+    },
+    {
+        slug: 'artist-classification',
+        line: 'Who painted it? Classic computer vision against deep networks.',
+        stack: 'SIFT, SVM, CNNs, autoencoders',
+        points: [
+            '**Compared three approaches** on 8,774 paintings by 50 artists, as a team of three.',
+            '**Classic image features held up best on little data**: 47.2%, against 39.84% for ResNet-50 and 38.26% for VGG-16.',
+            '**Adding the genre lifted accuracy to 89.2%**, which shows how much context a picture alone leaves out.',
+            '**Ran the autoencoder study**, with two image sizes and three clustering methods. The best result was 31% on 5 artists.',
+            '**Found out why it fell short**: the autoencoders kept the colours and lost the brushwork that tells painters apart.',
+        ],
+        skills: ['SIFT', 'SVM', 'CNNs', 'Autoencoders', 'Clustering', 'PyTorch', 'Error analysis'],
+    },
+    {
+        slug: 'text-to-pose',
+        line: 'Research in two rounds: build a text-to-pose model, then find out what it really learned.',
+        stack: 'Diffusion, CLIP, PyTorch',
+        points: [
+            '**Round one: built a CLIP-guided diffusion model from scratch**, as a team of two. Its loss fell, but we had no measure of pose quality.',
+            '**Round two: found the silent bug.** The model had been trained on the wrong 66 of 263 numbers in every frame.',
+            '**Showed why a lower loss can mislead**: with guidance in the wrong place, the model learns to ignore the caption.',
+            '**Built an evaluation that matches published work**: 0.617 for the released MDM model, against 0.611 in its paper.',
+            '**Tested whether CLIP confusing left and right hurts the motion.** Two evaluators found no measurable effect.',
+        ],
+        skills: ['Diffusion models', 'PyTorch', 'CLIP', 'Evaluation design', 'Experiment design', 'Debugging'],
     },
 ];
 

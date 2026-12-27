@@ -1,0 +1,91 @@
+---
+// One real HumanML3D frame read two ways: the wrong 66 numbers, and the right ones.
+import samples from '../data/decode.json';
+import { chains } from '../lib/pose';
+
+const sample = samples[0];
+
+function draw(joints: number[]) {
+    const [cos, sin] = [Math.cos(0.55), Math.sin(0.55)];
+    const at = (j: number) => {
+        const [x, y, z] = joints.slice(j * 3, j * 3 + 3);
+        const depth = x * sin + z * cos;
+        return [x * cos - z * sin, -(y * 0.98 - depth * 0.16)].map((v) => Math.round(v * 600));
+    };
+    const points = Array.from({ length: 22 }, (_, j) => at(j));
+    const [xs, ys] = [0, 1].map((axis) => points.map((point) => point[axis]));
+    const [left, top] = [Math.min(...xs), Math.min(...ys)];
+    const size = Math.max(Math.max(...xs) - left, Math.max(...ys) - top) + 90;
+    const x = (left + Math.max(...xs) - size) / 2;
+    const y = (top + Math.max(...ys) - size) / 2;
+    return {
+        box: `${x} ${y} ${size} ${size}`,
+        width: size / 38,
+        head: at(15),
+        lines: chains.map((chain) => ({ side: chain.side, points: chain.joints.map((j) => at(j).join(',')).join(' ') })),
+    };
+}
+
+const views = [
+    { label: 'Read wrong', ...draw(sample.wrong) },
+    { label: 'Read right', ...draw(sample.right) },
+];
+---
+
+<div class="pair" role="img" aria-label="The same recorded frame read two ways: a tangle of lines, and a person">
+    {
+        views.map((view) => (
+            <div>
+                <svg viewBox={view.box} stroke-width={view.width}>
+                    {view.lines.map((line) => <polyline class={line.side} points={line.points} />)}
+                    <circle cx={view.head[0]} cy={view.head[1]} r={view.width * 1.5} />
+                </svg>
+                <span>{view.label}</span>
+            </div>
+        ))
+    }
+</div>
+
+<style>
+    .pair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--s4);
+        height: 100%;
+    }
+
+    .pair > div {
+        display: grid;
+        grid-template-rows: minmax(0, 1fr) auto;
+        justify-items: center;
+        gap: var(--s2);
+        min-height: 0;
+    }
+
+    svg {
+        width: 100%;
+        height: 100%;
+        fill: none;
+        stroke: var(--ink);
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    circle {
+        fill: var(--ink);
+        stroke: none;
+    }
+
+    .left {
+        stroke: var(--limb-left);
+    }
+
+    .right {
+        stroke: var(--limb-right);
+    }
+
+    span {
+        font-size: 14px;
+        font-weight: 560;
+    }
+</style>

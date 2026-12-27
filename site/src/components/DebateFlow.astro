@@ -1,0 +1,116 @@
+---
+// The debate graph in short: the turn loop, then the judges, then the verdict.
+const steps = [
+    { label: 'Evidence', x: 118, y: 34 },
+    { label: 'Check', x: 44, y: 115 },
+    { label: 'Rebut', x: 118, y: 196 },
+    { label: 'Speak', x: 192, y: 115 },
+];
+const judges = [46, 92, 138, 184];
+const loop = 'M118 34H84Q44 34 44 74V156Q44 196 84 196H152Q192 196 192 156V74Q192 34 152 34Z';
+---
+
+<svg viewBox="0 0 400 230" role="img" aria-label="Two models take turns to find evidence, check it, rebut and speak. A panel of judges then scores the debate and gives a verdict.">
+    <path d={loop} />
+    <path d="M38 72l6 6 6-6M186 78l6-6 6 6" />
+    {judges.map((y) => <path d={`M222 115C250 115 246 ${y} 272 ${y}C300 ${y} 294 115 322 115`} />)}
+    <circle class="turn" r="6" style={`offset-path: path('${loop}')`} />
+    {judges.map((y) => <circle class="judge" cx="272" cy={y} r="13" />)}
+    {judges.map((y) => <path class="tick" d={`M266 ${y}l4 4 8-8`} />)}
+    {
+        steps.map((step) => (
+            <g>
+                <rect x={step.x - 38} y={step.y - 15} width="76" height="30" rx="15" />
+                <text x={step.x} y={step.y + 5}>{step.label}</text>
+            </g>
+        ))
+    }
+    <text class="for" x="118" y="108">For</text>
+    <text class="against" x="118" y="132">Against</text>
+    <text class="note" x="272" y="22">Judges</text>
+    <rect class="end" x="318" y="98" width="76" height="34" rx="17" />
+    <text class="end-text" x="356" y="120">Verdict</text>
+</svg>
+
+<style>
+    svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    path {
+        fill: none;
+        stroke: var(--ink-2);
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    rect {
+        fill: var(--paper);
+        stroke: var(--rule);
+    }
+
+    text {
+        fill: var(--ink);
+        font: 560 14px/1 var(--font);
+        text-anchor: middle;
+    }
+
+    .for {
+        fill: var(--for-tint);
+        font-size: 17px;
+    }
+
+    .against {
+        fill: var(--against-tint);
+        font-size: 17px;
+    }
+
+    .note {
+        fill: var(--ink-2);
+    }
+
+    .judge {
+        fill: var(--paper);
+        stroke: var(--rule);
+    }
+
+    .tick {
+        stroke: var(--for-tint);
+        stroke-width: 2;
+    }
+
+    .end {
+        fill: var(--ink);
+    }
+
+    .end-text {
+        fill: var(--paper);
+    }
+
+    .turn {
+        fill: var(--against-tint);
+        opacity: 0;
+        offset-rotate: 0deg;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        :global(.card:hover) .turn,
+        :global(.card:focus-within) .turn {
+            opacity: 1;
+            animation: turn 5s linear 3;
+        }
+    }
+
+    @keyframes turn {
+        from {
+            offset-distance: 0%;
+        }
+
+        to {
+            offset-distance: 100%;
+        }
+    }
+</style>

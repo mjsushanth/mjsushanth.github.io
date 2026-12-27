@@ -1,26 +1,14 @@
 ---
-import motions from '../data/motions.json';
-import { chains, frameAt, framing, projector, type Motion } from '../lib/pose';
+import DebateFlow from './DebateFlow.astro';
+import Decode from './Decode.astro';
+import Fold from './Fold.astro';
+import Redrawn from './Redrawn.astro';
 
 interface Props {
     slug: string;
 }
 
 const { slug } = Astro.props;
-
-const poses = (motions as Motion[]).map((clip) => {
-    const joints = frameAt(clip, clip.frames.length / clip.fps / 2);
-    const camera = projector(framing(clip), 1000, 1100, 0.55);
-    const at = (j: number) => camera.point(joints[j * 3], joints[j * 3 + 1], joints[j * 3 + 2]).map(Math.round);
-    const points = [...chains.flatMap((chain) => chain.joints), 15].map(at);
-    const [xs, ys] = [0, 1].map((axis) => points.map((point) => point[axis]));
-    const box = [Math.min(...xs) - 40, Math.min(...ys) - 40, Math.max(...xs) - Math.min(...xs) + 80, Math.max(...ys) - Math.min(...ys) + 80];
-    return {
-        box: box.join(' '),
-        lines: chains.map((chain) => ({ side: chain.side, points: chain.joints.map((j) => at(j).join(',')).join(' ') })),
-        head: at(15),
-    };
-});
 ---
 
 <div class="thumb">
@@ -48,30 +36,11 @@ const poses = (motions as Motion[]).map((clip) => {
             </div>
         )
     }
-    {
-        slug === 'text-to-pose' && (
-            <div class="poses" role="img" aria-label="Three generated poses: a ballerina, a baseball throw and a spinning kick">
-                {poses.map((pose) => (
-                    <svg viewBox={pose.box} aria-hidden="true">
-                        {pose.lines.map((line) => <polyline class={line.side} points={line.points} />)}
-                        <circle cx={pose.head[0]} cy={pose.head[1]} r="30" />
-                    </svg>
-                ))}
-            </div>
-        )
-    }
-    {
-        slug === 'socraitic' && (
-            <div class="versus">
-                <p>
-                    <b>8.38</b>gpt-oss-20b, for
-                </p>
-                <p>
-                    <b>7.56</b>gemma-4-e4b, against
-                </p>
-            </div>
-        )
-    }
+    {slug === 'socraitic' && <div class="flow"><DebateFlow /></div>}
+    {slug === 'multiview-3d' && <img class="cover" src="/media/mv-matches.webp" width="1470" height="488" loading="lazy" alt="Two photos of a courtyard with green lines joining the points that match" />}
+    {slug === 'protein-prediction' && <div class="fold"><Fold from={11} /></div>}
+    {slug === 'artist-classification' && <div class="art"><Redrawn /></div>}
+    {slug === 'text-to-pose' && <div class="decode"><Decode /></div>}
 </div>
 
 <script>
@@ -171,60 +140,38 @@ const poses = (motions as Motion[]).map((clip) => {
         font-size: 14px;
     }
 
-    .poses {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        height: 100%;
-        gap: var(--s4);
-        padding: var(--s4) var(--s5);
-    }
-
-    .poses svg {
+    .thumb > .cover {
+        inset: 0;
         width: 100%;
         height: 100%;
-        fill: none;
-        stroke: var(--ink);
-        stroke-width: 26;
-        stroke-linecap: round;
-        stroke-linejoin: round;
+        border-radius: 0;
+        box-shadow: none;
+        object-fit: cover;
+        object-position: 38% 50%;
     }
 
-    .poses circle {
-        fill: var(--ink);
-        stroke: none;
-    }
-
-    .poses .left {
-        stroke: var(--limb-left);
-    }
-
-    .poses .right {
-        stroke: var(--limb-right);
-    }
-
-    .versus {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    .flow {
         height: 100%;
-        background: linear-gradient(90deg, var(--for-ground) 50%, var(--against-ground) 50%);
+        padding: var(--s1) var(--s3);
+        background: linear-gradient(90deg, var(--for-ground), var(--against-ground));
     }
 
-    .versus p {
+    .fold {
         display: grid;
-        align-content: center;
-        justify-items: center;
-        font-size: 14px;
+        height: 100%;
+        align-items: center;
+        padding-inline: var(--s4);
     }
 
-    .versus b {
-        color: var(--for-tint);
-        font-size: 3rem;
-        font-weight: 560;
-        letter-spacing: -0.04em;
-        line-height: 1.1;
+    .art {
+        display: grid;
+        height: 100%;
+        place-content: center;
+        --tile: 88px;
     }
 
-    .versus p + p b {
-        color: var(--against-tint);
+    .decode {
+        height: 100%;
+        padding: var(--s4) var(--s5) var(--s3);
     }
 </style>
