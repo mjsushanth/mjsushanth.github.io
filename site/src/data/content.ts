@@ -94,7 +94,7 @@ export const pages: Record<string, PageCopy> = {
     },
     "finsights": {
         "title": "FinSights: Production-Grade Financial Intelligence System",
-        "summary": "Hybrid RAG system over SEC 10-K filings that pairs structured KPI lookup with semantic retrieval across 614,647 sentence embeddings (25 companies, 2006-2025), returning answers cited to exact filing sentences. Runs live on AWS Fargate at $0.014/query with a $0.29/month idle floor and no managed database.",
+        "summary": "Hybrid RAG system over SEC 10-K filings that pairs structured KPI lookup with semantic retrieval across 614,647 sentence embeddings (25 companies, 2006-2025), returning answers cited to exact filing sentences. Deployed on AWS Fargate at $0.014/query with a $0.29/month idle floor and no managed database.",
         "bullets": [
             {
                 "lead": "Two-Supply-Line Architecture",

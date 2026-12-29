@@ -98,6 +98,26 @@ const technical = project.technical.map((item) => {
             ))}
         </ul>
 
+        {project.slug === 'finsights' && (
+            <section>
+                <div class="deck-head">
+                    <h2 class="part">Production architecture</h2>
+                    <a href="/media/finsights-architecture.webp" target="_blank" rel="noopener">
+                        Open full size
+                        <Out />
+                    </a>
+                </div>
+                <img
+                    class="architecture"
+                    src="/media/finsights-architecture.webp"
+                    width="774"
+                    height="1063"
+                    loading="lazy"
+                    alt="FinSights architecture in six layers: data pipeline, embeddings and S3 Vectors, LLM serving, evaluations, CI/CD with GitHub Actions, and cloud monitoring"
+                />
+            </section>
+        )}
+
         {technical.length > 0 && (
             <section>
                 <h2 class="part">Technical details</h2>
@@ -335,6 +355,14 @@ const technical = project.technical.map((item) => {
         border: 1px solid var(--rule);
         border-radius: var(--r-media);
         background: var(--paper);
+    }
+
+    .architecture {
+        width: 774px;
+        max-width: 100%;
+        height: auto;
+        margin-inline: auto;
+        mix-blend-mode: multiply;
     }
 
     .foot {
