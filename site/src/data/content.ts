@@ -6,11 +6,27 @@ export const intro = "AI/ML engineer with an M.S. in Artificial Intelligence fro
 export const pages: Record<string, PageCopy> = {
     "fundtrail": {
         "title": "Fundtrail: Bitcoin Flow Analytics on an AWS Lakehouse",
-        "summary": "Fundtrail turns the public Bitcoin ledger into something a person can investigate. It reads a 2.2 TB public source, builds a year of payments into a Spark and Iceberg lakehouse, groups addresses with graph algorithms, and lets you follow money from payment to payment in a web app that shows the evidence behind each answer.",
+        "summary": "Fundtrail turns the public Bitcoin ledger into something a person can investigate. It reads a 2.2 TB public source, builds a year of payments into a Spark and Iceberg lakehouse, groups addresses with graph algorithms, trains a model that finds the change in a payment, and lets you follow money from payment to payment in a web app that shows the evidence behind each answer.",
         "bullets": [
             {
                 "lead": "Ledger-Scale Lakehouse",
-                "text": "Built an Apache Iceberg lakehouse over the 2.2 TB AWS Open Data Bitcoin source, read in place. A full year is 1.11 billion rows of transactions, inputs and outputs in 27.7 GB, backed by all-history indexes of 1.50 billion transactions and 1.57 billion addresses. In total it holds 6+ billion rows across 40+ tables."
+                "text": "Built an Apache Iceberg lakehouse over the 2.2 TB AWS Open Data Bitcoin source, read in place. A full year is 1.11 billion rows of transactions, inputs and outputs in 27.7 GB, backed by all-history indexes of 1.50 billion transactions and 1.57 billion addresses. In total it holds 6.8 billion rows across 49 tables."
+            },
+            {
+                "lead": "Machine Learning: Change Detection",
+                "text": "A Bitcoin payment often has two outputs, and one of them returns to the sender as change. I framed finding it as supervised classification and derived the labels in PySpark from later on-chain activity across 213.8 million transactions, with no manual annotation. Combining Spark MLlib gradient-boosted trees with rules raised coverage from 52% to 82% and accuracy from 95.9% to 98.2% over ten held-out weeks."
+            },
+            {
+                "lead": "A Model That Can Say Nothing",
+                "text": "Rebuilt the model in LightGBM with 258K labeled payments and 19 features, and let it abstain on uncertain cases. On 228K later payments from payers it had never seen, mean error fell from 6.8% with rules to 0.6%. The price was coverage, which fell from 86% to 76% on the strictest labels."
+            },
+            {
+                "lead": "Model Serving",
+                "text": "One ONNX model runs on AWS Lambda for live answers and on EMR Serverless for batch scoring of 9.8 million payments. I kept Lambda after k6 load tests and a SageMaker benchmark, because scoring took under 1 ms of a 0.6-second response."
+            },
+            {
+                "lead": "Machine Learning Experiments",
+                "text": "Tested graph neural networks, node embeddings, anomaly detection, calibration, drift and conformal alerts on public crypto and money laundering datasets. Boosted trees beat the best neural model on the same inputs (PR-AUC 0.788 against 0.687), and splitting by time instead of at random dropped F1 from 0.955 to 0.820, so the change model is tested only on later payments."
             },
             {
                 "lead": "Spark Processing Design",
@@ -38,7 +54,7 @@ export const pages: Record<string, PageCopy> = {
             },
             {
                 "lead": "AWS and Data Stack",
-                "text": "Python, PySpark, SQL, Apache Iceberg, Parquet, dbt, Amazon EMR Serverless, Athena, AWS Glue Data Catalog, S3, Lambda, Step Functions, ECS, EventBridge Scheduler, IAM, CloudWatch, Terraform, Next.js, React, TypeScript, GitHub Actions with OIDC."
+                "text": "Python, PySpark, Spark MLlib, LightGBM, ONNX, SQL, Apache Iceberg, Parquet, dbt, Amazon EMR Serverless, Athena, AWS Glue Data Catalog, S3, Lambda, Step Functions, ECS, EventBridge Scheduler, IAM, CloudWatch, CloudFront, Terraform, k6, Next.js, React, TypeScript, GitHub Actions with OIDC."
             },
             {
                 "lead": "Reliable Releases",
@@ -46,7 +62,7 @@ export const pages: Record<string, PageCopy> = {
             },
             {
                 "lead": "Performance Engineering",
-                "text": "Served lookups straight from sorted Parquet on S3 with no database. In a test of 2,000 random lookups none failed, with medians of 420 to 503 ms for transactions and 506 to 694 ms for addresses. Main pages load at a median of 89 to 204 ms and a large group page in 494 ms. More than 3,200 Python tests and about 990 TypeScript tests cover the system."
+                "text": "Served lookups straight from sorted Parquet on S3 with no database. In a test of 2,000 random lookups none failed, with medians of 420 to 503 ms for transactions and 506 to 694 ms for addresses. Under a k6 load test at over twice its capacity, load shedding held p95 latency at 428 ms for the 68% of requests served, with no server errors. Main pages load at a median of 89 to 204 ms and a large group page in 494 ms. More than 3,200 Python tests and about 990 TypeScript tests cover the system."
             }
         ],
         "technical": [],
@@ -54,7 +70,7 @@ export const pages: Record<string, PageCopy> = {
     },
     "ai-claims-investigator": {
         "title": "AI Claims Investigator: LLM Triage and Review for Insurance Fraud Investigators",
-        "summary": "An AI-first case review product for long-term care fraud teams. An LLM triages each case in the fraud engine's daily queue with a risk level, recommended next actions and an explanation grounded in the evidence, and the investigator questions it, overrules it and decides. Built in Python with the Claude and OpenAI APIs, NiceGUI and SQLite, and deployed live on Render.",
+        "summary": "An AI-first case review product for long-term care fraud teams. An LLM triages each case in the fraud engine's daily queue with a risk level, recommended next actions and an explanation grounded in the evidence, and the investigator questions it, overrules it and decides. The first version was built in Python with the Claude and OpenAI APIs. The live one runs on AWS, with models on Amazon Bedrock and a React front end.",
         "bullets": [
             {
                 "lead": "Product Discovery",
@@ -86,7 +102,7 @@ export const pages: Record<string, PageCopy> = {
             },
             {
                 "lead": "Evaluation, Cost and Deployment",
-                "text": "A full live re-run of the queue cost $0.10 with one repair. A feature on/off test made 84 calls with 0 failures, using repeated runs to separate real effects from model noise, and scaling is estimated at about $70 per 100,000 cases with batching and caching. Ports-and-adapters architecture, 600+ tests, Docker, and a password-protected deployment."
+                "text": "A full live re-run of the queue cost $0.10 with one repair. A feature on/off test made 84 calls with 0 failures, using repeated runs to separate real effects from model noise, and scaling is estimated at about $70 per 100,000 cases with batching and caching. Ports-and-adapters architecture, 600+ tests and Docker."
             }
         ],
         "technical": [],

@@ -6,7 +6,7 @@ export { intro, labs } from './content';
 
 export const email = 'markapudi.j@northeastern.edu';
 export const github = 'https://github.com/mjsushanth';
-export const linkedin = 'https://linkedin.com/in/joemjs/';
+export const linkedin = 'https://www.linkedin.com/in/mjoelsushanth/';
 
 type Extra = Partial<Pick<Project, 'theme' | 'actions' | 'facts' | 'figure' | 'deck'>> & {
     name: string;
@@ -38,19 +38,20 @@ const extras: Record<string, Extra> = {
             ? [
                   { kind: 'primary', label: 'Live site', href: fundtrailLinks.live },
                   { kind: 'secondary', label: 'Architecture', href: fundtrailLinks.architecture },
+                  { kind: 'secondary', label: 'Change detection', href: fundtrailLinks.model, extra: true },
               ]
             : [],
         facts: [
-            { value: '6+ billion', label: 'rows across 40+ tables' },
+            { value: '6.8 billion', label: 'rows across 49 tables' },
             { value: '68.8 million', label: 'addresses grouped' },
-            { value: '2,000', label: 'random lookups, none failed' },
+            { value: '0.6%', label: 'mean error for the change model, against 6.8% for rules' },
         ],
     },
     'ai-claims-investigator': {
         name: 'AI Claims Investigator',
         theme: 'claims',
         actions: [
-            { kind: 'primary', label: 'Live demo', href: 'https://ai-claims-investigator.onrender.com' },
+            { kind: 'primary', label: 'Live demo', href: 'https://djjftyzxmr6wb.cloudfront.net/' },
             { kind: 'secondary', label: 'Slides', href: 'ai-claims-investigator.html#slides' },
             { kind: 'secondary', label: 'Architecture', href: 'ai-claims-architecture.html' },
             { kind: 'secondary', label: 'Low-level design', href: 'ai-claims-low-level-design.html', extra: true },

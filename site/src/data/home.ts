@@ -13,21 +13,21 @@ export const flagships: HomeCard[] = [
     {
         slug: 'fundtrail',
         line: 'Follow money through a year of the public Bitcoin ledger.',
-        stack: 'Spark, Iceberg, AWS, Next.js',
+        stack: 'PySpark, Iceberg, dbt, Spark MLlib, LightGBM, ONNX, EMR Serverless, Lambda, Athena, Step Functions, Terraform, Next.js',
         points: [
-            '**Built a lakehouse of 6+ billion rows across 40+ tables** from the 2.2 TB public Bitcoin ledger.',
-            '**Turned following money into an integer join** by redesigning nested records around time-ordered 64-bit keys.',
-            '**Grouped 68.8 million addresses** with graph contraction and union-find, after label propagation failed to converge in 20 rounds.',
-            '**Traced funds up to four payments deep**, accounting for all of the value at every step.',
-            '**Cut CPU per row 19x** in a 90-day benchmark of a slow Spark job, by replacing 531 checks per row with hash lookups.',
-            '**Served lookups from files on S3**, reading about 5 MB per transaction instead of scanning an 18.7 GB index.',
+            '**Built a lakehouse of 6.8 billion rows across 49 tables** from the 2.2 TB public Bitcoin ledger, with PySpark, Iceberg and dbt.',
+            '**Trained a model to find the change in a payment**, the part that returns to the sender. Spark MLlib trees plus rules raised coverage from 52% to 82% and accuracy from 95.9% to 98.2%.',
+            '**Rebuilt it in LightGBM and cut mean error from 6.8% to 0.6%** on 228K later payments, by staying silent on more of the uncertain ones.',
+            '**Served one ONNX model two ways**: AWS Lambda for live answers, and EMR Serverless for a batch of 9.8 million payments.',
+            '**Grouped 68.8 million addresses** with graph contraction and union-find, and traced funds up to four payments deep.',
+            '**Load-tested it at over twice its capacity**: p95 latency held at 428 ms for the 68% of requests served, with no server errors.',
         ],
-        skills: ['PySpark', 'Apache Iceberg', 'EMR Serverless', 'Athena', 'Step Functions', 'Terraform', 'dbt', 'Graph algorithms', 'TypeScript'],
+        skills: ['PySpark', 'Spark MLlib', 'LightGBM', 'ONNX', 'Apache Iceberg', 'dbt', 'EMR Serverless', 'AWS Lambda', 'Athena', 'Glue', 'Step Functions', 'EventBridge', 'CloudFront', 'Terraform', 'GitHub Actions', 'Graph algorithms', 'k6', 'Next.js', 'React', 'TypeScript', 'SQL'],
     },
     {
         slug: 'ai-claims-investigator',
         line: 'An LLM reads each fraud referral first. The investigator decides.',
-        stack: 'Python, Claude and OpenAI APIs, SQLite',
+        stack: 'Python, LLMs, Amazon Bedrock, React, AWS',
         points: [
             '**Got 251 of 251 valid, checked results** from LLM calls, using a strict schema, code checks and one automatic repair.',
             '**Kept the prompt, JSON schema and checks in step** by generating all three from the same typed rules.',
@@ -132,7 +132,7 @@ export const jobs: Job[] = [
         place: 'Chicago Education Advocacy Cooperative (ChiEAC), Data Science Alliance',
         dates: 'August 2026 to present',
         points: [
-            '**Built Fundtrail**, a Next.js app and AWS lakehouse for investigating Bitcoin payments: look up an address, trace the money and see how groups behave.',
+            '**Built Fundtrail**, a Next.js app and AWS lakehouse for investigating Bitcoin payments: look up an address, trace the money and see how groups behave. Its machine learning finds the change in a payment.',
             '**Built AI Claims Investigator**, a triage and investigation platform for insurance fraud teams, with LLM risk assessment, next actions and an append-only audit trail.',
         ],
         links: [
